@@ -1,0 +1,1171 @@
+[
+  {
+    "code": "MX",
+    "name": "Mexico",
+    "currency": "MXN",
+    "dishes": [
+      {
+        "id": "tacos-al-pastor",
+        "name": "Tacos al pastor",
+        "native_name": "Tacos al pastor",
+        "description": "Three small tortillas with spit-roasted pork, onion and a slice of pineapple.",
+        "cultural_significance": "Watch the taquero slice a vertical spit called a trompo, a technique adapted from shawarma by Lebanese immigrants in Mexico.",
+        "estimated_price": 120,
+        "restaurants": [
+          {
+            "name": "El Califa",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Califa%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "El Huequito",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Huequito%2C%20Mexico%20City%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "guacamole",
+        "name": "Guacamole",
+        "native_name": "Guacamole",
+        "description": "A bowl of crushed avocado brightened with lime, chilli and coriander.",
+        "cultural_significance": "The name comes from Nahuatl. Look for a molcajete, the stone mortar used to grind the aromatics before the avocado goes in.",
+        "estimated_price": 130,
+        "restaurants": [
+          {
+            "name": "El Califa",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Califa%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "El Huequito",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Huequito%2C%20Mexico%20City%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "quesadillas",
+        "name": "Quesadilla",
+        "native_name": "Quesadilla",
+        "description": "A folded tortilla toasted on a griddle, here filled with cheese and roasted peppers.",
+        "cultural_significance": "In Mexico City, ask for yours con queso. A quesadilla can come with squash blossoms or mushrooms and no cheese at all.",
+        "estimated_price": 75,
+        "restaurants": [
+          {
+            "name": "El Califa",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Califa%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "La Casa de Toño",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=La%20Casa%20de%20To%C3%B1o%2C%20Mexico%20City%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "enchiladas",
+        "name": "Enchiladas",
+        "native_name": "Enchiladas",
+        "description": "Corn tortillas rolled around chicken and covered in salsa, cream and fresh cheese.",
+        "cultural_significance": "The salsa tells you a lot about the cook. Green enchiladas often get their tang from tomatillos.",
+        "estimated_price": 175,
+        "restaurants": [
+          {
+            "name": "Café de Tacuba",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20de%20Tacuba%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "La Casa de Toño",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=La%20Casa%20de%20To%C3%B1o%2C%20Mexico%20City%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "chilaquiles",
+        "name": "Chilaquiles",
+        "native_name": "Chilaquiles",
+        "description": "Fried tortilla pieces tossed in salsa and finished with onion, crema and cheese.",
+        "cultural_significance": "A breakfast ritual with a question of timing. Some cooks toss just before serving for crunch, others simmer until tender.",
+        "estimated_price": 135,
+        "restaurants": [
+          {
+            "name": "La Casa de Toño",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=La%20Casa%20de%20To%C3%B1o%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "Café de Tacuba",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20de%20Tacuba%2C%20Mexico%20City%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "pozole",
+        "name": "Pozole",
+        "native_name": "Pozole",
+        "description": "A deep bowl of hominy and pork broth with radishes, oregano and lime to add at the table.",
+        "cultural_significance": "At many Mexican Independence Day gatherings, a big pot feeds the crowd and everyone dresses their own bowl.",
+        "estimated_price": 130,
+        "restaurants": [
+          {
+            "name": "La Casa de Toño",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=La%20Casa%20de%20To%C3%B1o%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "El Ranchito",
+            "city": "Puebla",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Ranchito%2C%20Puebla%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "mole-poblano",
+        "name": "Mole poblano",
+        "native_name": "Mole poblano",
+        "description": "Chicken beneath a dark sauce of toasted chillies, spices, nuts and a little chocolate.",
+        "cultural_significance": "In Puebla, preparing mole for a celebration can mean a family workshop of toasting, grinding and stirring.",
+        "estimated_price": 160,
+        "restaurants": [
+          {
+            "name": "El Ranchito",
+            "city": "Puebla",
+            "url": "https://www.google.com/maps/search/?api=1&query=El%20Ranchito%2C%20Puebla%2C%20Mexico"
+          },
+          {
+            "name": "Casa Paloma Cocina",
+            "city": "Puebla",
+            "url": "https://www.google.com/maps/search/?api=1&query=Casa%20Paloma%20Cocina%2C%20Puebla%2C%20Mexico"
+          }
+        ]
+      },
+      {
+        "id": "churros",
+        "name": "Churros",
+        "native_name": "Churros",
+        "description": "A small order of ridged fried dough, rolled in sugar and served warm.",
+        "cultural_significance": "Mexico City churrerías keep the late-night pairing of fresh churros and hot chocolate alive.",
+        "estimated_price": 65,
+        "restaurants": [
+          {
+            "name": "Churrería El Moro",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=Churrer%C3%ADa%20El%20Moro%2C%20Mexico%20City%2C%20Mexico"
+          },
+          {
+            "name": "Churrería General de la República",
+            "city": "Mexico City",
+            "url": "https://www.google.com/maps/search/?api=1&query=Churrer%C3%ADa%20General%20de%20la%20Rep%C3%BAblica%2C%20Mexico%20City%2C%20Mexico"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "US",
+    "name": "United States",
+    "currency": "USD",
+    "dishes": [
+      {
+        "id": "cheeseburger",
+        "name": "Cheeseburger",
+        "native_name": "Cheeseburger",
+        "description": "A seared beef patty under melted cheese, with pickles and onion on a soft bun.",
+        "cultural_significance": "In an American diner, the wide flat-top griddle gives the patty a dark crust while the cook toasts the bun beside it.",
+        "estimated_price": 14,
+        "restaurants": [
+          {
+            "name": "Westway Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Westway%20Diner%2C%20New%20York%2C%20United%20States"
+          },
+          {
+            "name": "Tick Tock Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tick%20Tock%20Diner%2C%20New%20York%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "fries",
+        "name": "French fries",
+        "native_name": "French fries",
+        "description": "A basket of crisp potato batons with salt and ketchup.",
+        "cultural_significance": "Order a diner burger deluxe and the fries often come alongside. This estimate covers a separate side.",
+        "estimated_price": 6,
+        "restaurants": [
+          {
+            "name": "Westway Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Westway%20Diner%2C%20New%20York%2C%20United%20States"
+          },
+          {
+            "name": "Tick Tock Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tick%20Tock%20Diner%2C%20New%20York%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "pancakes",
+        "name": "Buttermilk pancakes",
+        "native_name": "Buttermilk pancakes",
+        "description": "A short stack of thick, tender pancakes with butter and syrup.",
+        "cultural_significance": "The all-day breakfast menu makes a morning stack just as easy to order at a New York diner after dark.",
+        "estimated_price": 13,
+        "restaurants": [
+          {
+            "name": "Tick Tock Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tick%20Tock%20Diner%2C%20New%20York%2C%20United%20States"
+          },
+          {
+            "name": "Westway Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Westway%20Diner%2C%20New%20York%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "apple-pie",
+        "name": "Apple pie",
+        "native_name": "Apple pie",
+        "description": "A slice of buttery pastry packed with cinnamon-spiced apples.",
+        "cultural_significance": "At a pie counter, ordering à la mode gets you ice cream, often vanilla, melting into the warm filling.",
+        "estimated_price": 7,
+        "restaurants": [
+          {
+            "name": "Westway Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Westway%20Diner%2C%20New%20York%2C%20United%20States"
+          },
+          {
+            "name": "Tick Tock Diner",
+            "city": "New York",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tick%20Tock%20Diner%2C%20New%20York%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "barbecue-ribs",
+        "name": "Barbecue ribs",
+        "native_name": "Barbecue ribs",
+        "description": "A half rack of pork ribs slowly smoked until the meat pulls cleanly from the bone.",
+        "cultural_significance": "Memphis pitmasters offer ribs dry with a spice rub or wet with a brush of sauce.",
+        "estimated_price": 29,
+        "restaurants": [
+          {
+            "name": "Central BBQ",
+            "city": "Memphis",
+            "url": "https://www.google.com/maps/search/?api=1&query=Central%20BBQ%2C%20Memphis%2C%20United%20States"
+          },
+          {
+            "name": "The Commissary",
+            "city": "Germantown",
+            "url": "https://www.google.com/maps/search/?api=1&query=The%20Commissary%2C%20Germantown%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "mac-and-cheese",
+        "name": "Mac and cheese",
+        "native_name": "Macaroni and cheese",
+        "description": "Elbow macaroni baked or stirred into a thick cheddar sauce.",
+        "cultural_significance": "At a Southern meat-and-three counter, macaroni and cheese often counts as one of the three sides.",
+        "estimated_price": 6,
+        "restaurants": [
+          {
+            "name": "Gus’s World Famous Fried Chicken",
+            "city": "Memphis",
+            "url": "https://www.google.com/maps/search/?api=1&query=Gus%E2%80%99s%20World%20Famous%20Fried%20Chicken%2C%20Memphis%2C%20United%20States"
+          },
+          {
+            "name": "The Commissary",
+            "city": "Germantown",
+            "url": "https://www.google.com/maps/search/?api=1&query=The%20Commissary%2C%20Germantown%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "fried-chicken",
+        "name": "Fried chicken",
+        "native_name": "Southern fried chicken",
+        "description": "A plate of seasoned chicken with a crackling flour crust.",
+        "cultural_significance": "Black Southern cooks shaped many of the fried chicken traditions found across the US. In Memphis, try a spicy crust.",
+        "estimated_price": 15,
+        "restaurants": [
+          {
+            "name": "Gus’s World Famous Fried Chicken",
+            "city": "Memphis",
+            "url": "https://www.google.com/maps/search/?api=1&query=Gus%E2%80%99s%20World%20Famous%20Fried%20Chicken%2C%20Memphis%2C%20United%20States"
+          },
+          {
+            "name": "Uncle Lou’s Fried Chicken",
+            "city": "Memphis",
+            "url": "https://www.google.com/maps/search/?api=1&query=Uncle%20Lou%E2%80%99s%20Fried%20Chicken%2C%20Memphis%2C%20United%20States"
+          }
+        ]
+      },
+      {
+        "id": "buffalo-wings",
+        "name": "Buffalo wings",
+        "native_name": "Buffalo wings",
+        "description": "Ten fried chicken wings tossed in a buttery hot sauce, with celery and blue cheese dip.",
+        "cultural_significance": "In their New York hometown of Buffalo, these are simply wings. The heat level is yours to choose.",
+        "estimated_price": 17,
+        "restaurants": [
+          {
+            "name": "Anchor Bar",
+            "city": "Buffalo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Anchor%20Bar%2C%20Buffalo%2C%20United%20States"
+          },
+          {
+            "name": "Duff’s Famous Wings",
+            "city": "Amherst",
+            "url": "https://www.google.com/maps/search/?api=1&query=Duff%E2%80%99s%20Famous%20Wings%2C%20Amherst%2C%20United%20States"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "RU",
+    "name": "Russia",
+    "currency": "RUB",
+    "dishes": [
+      {
+        "id": "borscht",
+        "name": "Borscht",
+        "native_name": "Борщ",
+        "description": "A ruby beet soup with cabbage and vegetables, finished with a spoon of sour cream.",
+        "cultural_significance": "Borshch has a rich Ukrainian heritage. This version is one of the many variations served across Eastern Europe.",
+        "estimated_price": 510,
+        "restaurants": [
+          {
+            "name": "Varenichnaya No. 1",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Varenichnaya%20No.%201%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Grand Café Dr. Zhivago",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Grand%20Caf%C3%A9%20Dr.%20Zhivago%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "pelmeni",
+        "name": "Pelmeni",
+        "native_name": "Пельмени",
+        "description": "Small folded dumplings with minced meat and onion, boiled and served with butter.",
+        "cultural_significance": "In Siberia, families traditionally made batches together and used the winter cold to freeze them for later.",
+        "estimated_price": 560,
+        "restaurants": [
+          {
+            "name": "Café Pelmeni",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Pelmeni%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Varenichnaya No. 1",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Varenichnaya%20No.%201%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "blini",
+        "name": "Blini",
+        "native_name": "Блины",
+        "description": "A stack of thin pancakes with butter and sour cream, ready to fold around a filling.",
+        "cultural_significance": "During Maslenitsa, the week before Orthodox Lent, stacks of blini mark the end of winter festivities.",
+        "estimated_price": 390,
+        "restaurants": [
+          {
+            "name": "Teremok",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Teremok%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Café Pushkin",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Pushkin%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "beef-stroganoff",
+        "name": "Beef Stroganoff",
+        "native_name": "Бефстроганов",
+        "description": "Tender strips of beef in a sour cream sauce, often with mushrooms and a side of potatoes.",
+        "cultural_significance": "Named for the Stroganov family, this dish travelled widely. A Moscow plate can look quite different from a Brazilian one.",
+        "estimated_price": 1150,
+        "restaurants": [
+          {
+            "name": "Café Pushkin",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Pushkin%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Grand Café Dr. Zhivago",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Grand%20Caf%C3%A9%20Dr.%20Zhivago%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "olivier-salad",
+        "name": "Olivier salad",
+        "native_name": "Салат Оливье",
+        "description": "Potato, peas, pickles, egg and meat diced small and bound with mayonnaise.",
+        "cultural_significance": "At a Russian New Year’s table, a bowl of Olivier often sits alongside sparkling wine and mandarins.",
+        "estimated_price": 530,
+        "restaurants": [
+          {
+            "name": "Grand Café Dr. Zhivago",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Grand%20Caf%C3%A9%20Dr.%20Zhivago%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Varenichnaya No. 1",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Varenichnaya%20No.%201%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "shchi",
+        "name": "Shchi",
+        "native_name": "Щи",
+        "description": "A warming cabbage soup in broth, with a gentle sour edge in the fermented cabbage version.",
+        "cultural_significance": "Families could draw on stored sauerkraut through winter. Look out for seasonal green versions with sorrel in spring.",
+        "estimated_price": 700,
+        "restaurants": [
+          {
+            "name": "Grand Café Dr. Zhivago",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Grand%20Caf%C3%A9%20Dr.%20Zhivago%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Café Pushkin",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Caf%C3%A9%20Pushkin%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "syrniki",
+        "name": "Syrniki",
+        "native_name": "Сырники",
+        "description": "Small golden cakes made with fresh curd cheese and served with jam or sour cream.",
+        "cultural_significance": "Tvorog, a crumbly cultured cheese, gives this café breakfast its soft centre and gentle tang.",
+        "estimated_price": 490,
+        "restaurants": [
+          {
+            "name": "Grand Café Dr. Zhivago",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Grand%20Caf%C3%A9%20Dr.%20Zhivago%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Varenichnaya No. 1",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Varenichnaya%20No.%201%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      },
+      {
+        "id": "honey-cake",
+        "name": "Honey cake",
+        "native_name": "Медовик",
+        "description": "One slice of delicate honey pastry layered with lightly tart cream.",
+        "cultural_significance": "Known as medovik, this teatime cake rests for hours so the cream softens the stack of thin baked layers.",
+        "estimated_price": 490,
+        "restaurants": [
+          {
+            "name": "Varenichnaya No. 1",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Varenichnaya%20No.%201%2C%20Moscow%2C%20Russia"
+          },
+          {
+            "name": "Grand Café Dr. Zhivago",
+            "city": "Moscow",
+            "url": "https://www.google.com/maps/search/?api=1&query=Grand%20Caf%C3%A9%20Dr.%20Zhivago%2C%20Moscow%2C%20Russia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "CN",
+    "name": "China",
+    "currency": "CNY",
+    "dishes": [
+      {
+        "id": "peking-duck",
+        "name": "Peking duck",
+        "native_name": "北京烤鸭",
+        "description": "A whole roast duck to share, with crisp skin, thin pancakes, scallions and sweet bean sauce.",
+        "cultural_significance": "In Beijing, watching the carver separate delicate slices of skin and meat is part of the meal.",
+        "estimated_price": 298,
+        "restaurants": [
+          {
+            "name": "Quanjude",
+            "city": "Beijing",
+            "url": "https://www.google.com/maps/search/?api=1&query=Quanjude%2C%20Beijing%2C%20China"
+          },
+          {
+            "name": "Siji Minfu",
+            "city": "Beijing",
+            "url": "https://www.google.com/maps/search/?api=1&query=Siji%20Minfu%2C%20Beijing%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "kung-pao-chicken",
+        "name": "Kung pao chicken",
+        "native_name": "宫保鸡丁",
+        "description": "Diced chicken flash-fried with peanuts, dried chillies and a sweet, sharp glaze.",
+        "cultural_significance": "Sichuan cooks balance vinegar and sugar against the fragrance of toasted chillies in this classic gongbao sauce.",
+        "estimated_price": 48,
+        "restaurants": [
+          {
+            "name": "Emei Jiujia",
+            "city": "Beijing",
+            "url": "https://www.google.com/maps/search/?api=1&query=Emei%20Jiujia%2C%20Beijing%2C%20China"
+          },
+          {
+            "name": "Xin Chuanban",
+            "city": "Beijing",
+            "url": "https://www.google.com/maps/search/?api=1&query=Xin%20Chuanban%2C%20Beijing%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "mapo-tofu",
+        "name": "Mapo tofu",
+        "native_name": "麻婆豆腐",
+        "description": "Silky tofu and minced meat in a deep red sauce of fermented broad beans and chilli oil.",
+        "cultural_significance": "The tingle of Sichuan pepper and the heat of chillies are a pairing known as málà.",
+        "estimated_price": 38,
+        "restaurants": [
+          {
+            "name": "Xin Chuanban",
+            "city": "Beijing",
+            "url": "https://www.google.com/maps/search/?api=1&query=Xin%20Chuanban%2C%20Beijing%2C%20China"
+          },
+          {
+            "name": "Shi Ji Zui Chengdu",
+            "city": "Beijing",
+            "url": "https://www.google.com/maps/search/?api=1&query=Shi%20Ji%20Zui%20Chengdu%2C%20Beijing%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "fried-rice",
+        "name": "Fried rice",
+        "native_name": "炒饭",
+        "description": "A plate of separate grains tossed in a hot wok with egg and diced vegetables.",
+        "cultural_significance": "From simple egg fried rice to elaborate Yangzhou versions with shrimp and ham, the additions tell you where you are.",
+        "estimated_price": 35,
+        "restaurants": [
+          {
+            "name": "Shanghai Roosevelt Club",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Shanghai%20Roosevelt%20Club%2C%20Shanghai%2C%20China"
+          },
+          {
+            "name": "Oasis at Okura Garden Hotel",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Oasis%20at%20Okura%20Garden%20Hotel%2C%20Shanghai%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "xiaolongbao",
+        "name": "Xiaolongbao",
+        "native_name": "小笼包",
+        "description": "A basket of pleated pork dumplings with a pocket of broth inside each one.",
+        "cultural_significance": "These Jiangnan dumplings arrive in bamboo steamers. Rest one in a spoon and taste the soup through a small opening first.",
+        "estimated_price": 32,
+        "restaurants": [
+          {
+            "name": "Jia Jia Tang Bao",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Jia%20Jia%20Tang%20Bao%2C%20Shanghai%2C%20China"
+          },
+          {
+            "name": "Nanxiang Steamed Bun Restaurant",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Nanxiang%20Steamed%20Bun%20Restaurant%2C%20Shanghai%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "wonton-soup",
+        "name": "Wonton soup",
+        "native_name": "馄饨汤",
+        "description": "Delicate wrappers folded around pork or shrimp and slipped into a light broth.",
+        "cultural_significance": "Shanghai’s small wontons often come with wisps of egg and seaweed, a breakfast as much as a lunch.",
+        "estimated_price": 22,
+        "restaurants": [
+          {
+            "name": "Jia Jia Tang Bao",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Jia%20Jia%20Tang%20Bao%2C%20Shanghai%2C%20China"
+          },
+          {
+            "name": "Xi Sheng Yuan",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Xi%20Sheng%20Yuan%2C%20Shanghai%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "spring-rolls",
+        "name": "Spring rolls",
+        "native_name": "春卷",
+        "description": "A small plate of fried rolls with thin, brittle wrappers around savoury fillings.",
+        "cultural_significance": "In the lower Yangtze region, a Lunar New Year table might include golden rolls filled with cabbage and shredded pork.",
+        "estimated_price": 24,
+        "restaurants": [
+          {
+            "name": "Tou Zao",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tou%20Zao%2C%20Shanghai%2C%20China"
+          },
+          {
+            "name": "Yu Du Lao Wei Mian",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Yu%20Du%20Lao%20Wei%20Mian%2C%20Shanghai%2C%20China"
+          }
+        ]
+      },
+      {
+        "id": "chow-mein",
+        "name": "Chow mein",
+        "native_name": "炒面",
+        "description": "A plate of wheat noodles stir-fried with shredded greens, pork and soy sauce.",
+        "cultural_significance": "In Shanghai, look for thick, chewy noodles darkened by soy. Other regional styles can be fine and crisp.",
+        "estimated_price": 34,
+        "restaurants": [
+          {
+            "name": "Xindalu at Hyatt on the Bund",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Xindalu%20at%20Hyatt%20on%20the%20Bund%2C%20Shanghai%2C%20China"
+          },
+          {
+            "name": "Oasis at Okura Garden Hotel",
+            "city": "Shanghai",
+            "url": "https://www.google.com/maps/search/?api=1&query=Oasis%20at%20Okura%20Garden%20Hotel%2C%20Shanghai%2C%20China"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "JP",
+    "name": "Japan",
+    "currency": "JPY",
+    "dishes": [
+      {
+        "id": "tonkotsu-ramen",
+        "name": "Tonkotsu ramen",
+        "native_name": "豚骨ラーメン",
+        "description": "Thin noodles in cloudy pork bone broth with sliced pork and chopped spring onions.",
+        "cultural_significance": "In Fukuoka’s Hakata ramen shops, ask for kaedama to get a second helping of noodles in the broth you have left.",
+        "estimated_price": 1000,
+        "restaurants": [
+          {
+            "name": "Hakata Ikkousha",
+            "city": "Fukuoka",
+            "url": "https://www.google.com/maps/search/?api=1&query=Hakata%20Ikkousha%2C%20Fukuoka%2C%20Japan"
+          },
+          {
+            "name": "Hakata Ippudo",
+            "city": "Fukuoka",
+            "url": "https://www.google.com/maps/search/?api=1&query=Hakata%20Ippudo%2C%20Fukuoka%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "gyoza",
+        "name": "Gyoza",
+        "native_name": "餃子",
+        "description": "A small plate of dumplings with minced pork and cabbage, steamed and seared in the same pan.",
+        "cultural_significance": "Hakata’s bite-size hitokuchi gyoza make a popular side order at the ramen counter.",
+        "estimated_price": 450,
+        "restaurants": [
+          {
+            "name": "Hakata Ikkousha",
+            "city": "Fukuoka",
+            "url": "https://www.google.com/maps/search/?api=1&query=Hakata%20Ikkousha%2C%20Fukuoka%2C%20Japan"
+          },
+          {
+            "name": "Hountei",
+            "city": "Fukuoka",
+            "url": "https://www.google.com/maps/search/?api=1&query=Hountei%2C%20Fukuoka%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "yakitori",
+        "name": "Yakitori",
+        "native_name": "焼き鳥",
+        "description": "A pair of grilled chicken skewers brushed with sweet soy glaze or sprinkled with salt.",
+        "cultural_significance": "At a yakitori counter, order cut by cut. Thigh with spring onion is negima, while tsukune is minced chicken.",
+        "estimated_price": 390,
+        "restaurants": [
+          {
+            "name": "Torikizoku Daimon",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Torikizoku%20Daimon%2C%20Tokyo%2C%20Japan"
+          },
+          {
+            "name": "Akiyoshi Kanda",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Akiyoshi%20Kanda%2C%20Tokyo%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "takoyaki",
+        "name": "Takoyaki",
+        "native_name": "たこ焼き",
+        "description": "A tray of soft-centred batter balls with octopus, sauce and fluttering bonito flakes.",
+        "cultural_significance": "An Osaka street snack with a show built in. Watch the cook spin each ball with a pick in a dimpled pan.",
+        "estimated_price": 700,
+        "restaurants": [
+          {
+            "name": "Takoyaki Doraku Wanaka",
+            "city": "Osaka",
+            "url": "https://www.google.com/maps/search/?api=1&query=Takoyaki%20Doraku%20Wanaka%2C%20Osaka%2C%20Japan"
+          },
+          {
+            "name": "Takoya Dotonbori Kukuru",
+            "city": "Osaka",
+            "url": "https://www.google.com/maps/search/?api=1&query=Takoya%20Dotonbori%20Kukuru%2C%20Osaka%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "nigiri-sushi",
+        "name": "Nigiri sushi",
+        "native_name": "握り寿司",
+        "description": "An assorted set of hand-pressed vinegared rice topped with slices of fish or shellfish.",
+        "cultural_significance": "Edo-style nigiri grew up as quick food in present-day Tokyo. A brush of sauce may already be on the fish.",
+        "estimated_price": 1600,
+        "restaurants": [
+          {
+            "name": "Kura Sushi Harajuku",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Kura%20Sushi%20Harajuku%2C%20Tokyo%2C%20Japan"
+          },
+          {
+            "name": "Sushiro",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Sushiro%2C%20Tokyo%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "tempura",
+        "name": "Tempura",
+        "native_name": "天ぷら",
+        "description": "A mixed serving of prawns and seasonal vegetables in a light, crisp batter.",
+        "cultural_significance": "At specialist counters, a chef may serve one piece at a time so each reaches you straight from the oil.",
+        "estimated_price": 1500,
+        "restaurants": [
+          {
+            "name": "Tempura Tsunahachi",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tempura%20Tsunahachi%2C%20Tokyo%2C%20Japan"
+          },
+          {
+            "name": "Tendon Tenya",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Tendon%20Tenya%2C%20Tokyo%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "udon",
+        "name": "Udon",
+        "native_name": "うどん",
+        "description": "Thick wheat noodles in a savoury broth, here with spring onions and crisp tempura crumbs.",
+        "cultural_significance": "Broth varies by region. Tokyo shops often favour a darker soy seasoning than their Kansai counterparts.",
+        "estimated_price": 620,
+        "restaurants": [
+          {
+            "name": "Yomoda Soba",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Yomoda%20Soba%2C%20Tokyo%2C%20Japan"
+          },
+          {
+            "name": "Fuji Soba",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Fuji%20Soba%2C%20Tokyo%2C%20Japan"
+          }
+        ]
+      },
+      {
+        "id": "soba",
+        "name": "Soba",
+        "native_name": "そば",
+        "description": "A tray of chilled buckwheat noodles served with dipping sauce and spring onions.",
+        "cultural_significance": "Soba also marks the turn of the year. Toshikoshi soba is a New Year’s Eve tradition across Japan.",
+        "estimated_price": 600,
+        "restaurants": [
+          {
+            "name": "Yomoda Soba",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Yomoda%20Soba%2C%20Tokyo%2C%20Japan"
+          },
+          {
+            "name": "Yudetaro",
+            "city": "Tokyo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Yudetaro%2C%20Tokyo%2C%20Japan"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "KR",
+    "name": "South Korea",
+    "currency": "KRW",
+    "dishes": [
+      {
+        "id": "bibimbap",
+        "name": "Bibimbap",
+        "native_name": "비빔밥",
+        "description": "Rice arranged with seasoned vegetables, egg and a spoonful of red pepper paste.",
+        "cultural_significance": "The name means mixed rice. The carefully separated colours are meant to disappear as you stir everything together.",
+        "estimated_price": 12000,
+        "restaurants": [
+          {
+            "name": "Mokmyeok Sanbang",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Mokmyeok%20Sanbang%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "Haekkadeuk",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Haekkadeuk%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "bulgogi",
+        "name": "Bulgogi",
+        "native_name": "불고기",
+        "description": "Thin beef slices marinated with soy, garlic and a little sweetness before grilling.",
+        "cultural_significance": "Try two Seoul styles, one with juicy slices cooked over a domed grill and another seared crisp over charcoal.",
+        "estimated_price": 19000,
+        "restaurants": [
+          {
+            "name": "Yeokjeon Hoegwan",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Yeokjeon%20Hoegwan%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "Wooraeok",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Wooraeok%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "kimchi-jjigae",
+        "name": "Kimchi jjigae",
+        "native_name": "김치찌개",
+        "description": "A bubbling pot of aged kimchi, tofu and pork, usually served with rice.",
+        "cultural_significance": "Kimjang brings households together to make and share kimchi. A sour, well-fermented batch makes a particularly deep stew.",
+        "estimated_price": 10000,
+        "restaurants": [
+          {
+            "name": "Gwanghwamun Jip",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Gwanghwamun%20Jip%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "Cheongdamgol",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Cheongdamgol%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "japchae",
+        "name": "Japchae",
+        "native_name": "잡채",
+        "description": "Springy sweet potato glass noodles tossed with vegetables, soy and sesame oil.",
+        "cultural_significance": "Often made for birthdays and holidays, japchae gets its vivid colours from cooking the vegetables separately.",
+        "estimated_price": 11000,
+        "restaurants": [
+          {
+            "name": "Musoe Kimchi Samgyeop",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Musoe%20Kimchi%20Samgyeop%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "Hwani at Shinsegae Gangnam",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Hwani%20at%20Shinsegae%20Gangnam%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "tteokbokki",
+        "name": "Tteokbokki",
+        "native_name": "떡볶이",
+        "description": "Chewy rice cakes simmered in a sweet, spicy sauce, often with slices of fish cake.",
+        "cultural_significance": "In Seoul’s Sindang district, friends gather around a tabletop pan and cook the rice cakes with extra noodles or dumplings.",
+        "estimated_price": 6000,
+        "restaurants": [
+          {
+            "name": "Mabongnim Halmeonijip",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Mabongnim%20Halmeonijip%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "I Love Sindangdong",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=I%20Love%20Sindangdong%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "kimbap",
+        "name": "Kimbap",
+        "native_name": "김밥",
+        "description": "One roll of sesame-seasoned rice, vegetables and egg wrapped in seaweed and cut into rounds.",
+        "cultural_significance": "Its neat slices make kimbap a familiar lunch for school excursions and picnics by the Han River.",
+        "estimated_price": 4500,
+        "restaurants": [
+          {
+            "name": "Kimbap Cheonguk",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Kimbap%20Cheonguk%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "Samcheongdang",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Samcheongdang%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "korean-fried-chicken",
+        "name": "Korean fried chicken",
+        "native_name": "치킨",
+        "description": "A sharing box of crisp chicken pieces, plain or coated in sweet chilli or soy garlic sauce.",
+        "cultural_significance": "Chimaek combines chicken with maekju, the Korean word for beer. It’s a favourite pairing for an evening with friends.",
+        "estimated_price": 22000,
+        "restaurants": [
+          {
+            "name": "Kyochon Chicken",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Kyochon%20Chicken%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "BHC Chicken",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=BHC%20Chicken%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      },
+      {
+        "id": "samgyeopsal",
+        "name": "Samgyeopsal",
+        "native_name": "삼겹살",
+        "description": "One portion of pork belly for the tabletop grill, with lettuce and ssamjang for wrapping.",
+        "cultural_significance": "Once the pork is browned, cut it into bite-size pieces with scissors and fold each into its own leafy parcel.",
+        "estimated_price": 17000,
+        "restaurants": [
+          {
+            "name": "Pungnyeon Charcoal Grilled",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Pungnyeon%20Charcoal%20Grilled%2C%20Seoul%2C%20South%20Korea"
+          },
+          {
+            "name": "Blackpork1931",
+            "city": "Seoul",
+            "url": "https://www.google.com/maps/search/?api=1&query=Blackpork1931%2C%20Seoul%2C%20South%20Korea"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "code": "BR",
+    "name": "Brazil",
+    "currency": "BRL",
+    "dishes": [
+      {
+        "id": "feijoada",
+        "name": "Feijoada",
+        "native_name": "Feijoada",
+        "description": "Black beans simmered with cuts of pork, served with rice, toasted cassava flour, greens and orange.",
+        "cultural_significance": "In São Paulo, look for feijoada on lunch boards on Wednesdays and Saturdays.",
+        "estimated_price": 48,
+        "restaurants": [
+          {
+            "name": "Pé na Lapa",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=P%C3%A9%20na%20Lapa%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          },
+          {
+            "name": "Laduca Bar",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Laduca%20Bar%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "pao-de-queijo",
+        "name": "Pão de queijo",
+        "native_name": "Pão de queijo",
+        "description": "A small cheese bread with a thin crust and a stretchy centre made from cassava starch.",
+        "cultural_significance": "A speciality of Minas Gerais, these warm rolls often accompany a small cup of coffee at the bakery counter.",
+        "estimated_price": 8,
+        "restaurants": [
+          {
+            "name": "Padaria Sol",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Padaria%20Sol%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          },
+          {
+            "name": "Bella Paulista",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Bella%20Paulista%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "coxinha",
+        "name": "Coxinha",
+        "native_name": "Coxinha",
+        "description": "A teardrop of shredded chicken enclosed in dough, crumbed and fried until golden.",
+        "cultural_significance": "The name means little thigh, a clue to the shape of this familiar Brazilian savoury snack.",
+        "estimated_price": 10,
+        "restaurants": [
+          {
+            "name": "Padaria Sol",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Padaria%20Sol%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          },
+          {
+            "name": "Bella Paulista",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Bella%20Paulista%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "brigadeiro",
+        "name": "Brigadeiro",
+        "native_name": "Brigadeiro",
+        "description": "One soft chocolate sweet made with condensed milk and butter, rolled in chocolate sprinkles.",
+        "cultural_significance": "Look for trays of these paper-cupped sweets around the cake at Brazilian birthday parties.",
+        "estimated_price": 7,
+        "restaurants": [
+          {
+            "name": "Maria Brigadeiro",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Maria%20Brigadeiro%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          },
+          {
+            "name": "Ponto de Brigadeiro",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Ponto%20de%20Brigadeiro%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "moqueca",
+        "name": "Moqueca baiana",
+        "native_name": "Moqueca baiana",
+        "description": "One person’s share of fish stew with peppers, tomato, coconut milk and red palm oil.",
+        "cultural_significance": "Bahia’s version gets its colour from dendê. In Espírito Santo, cooks use annatto and traditionally leave out coconut milk.",
+        "estimated_price": 85,
+        "restaurants": [
+          {
+            "name": "Restaurante Yemanjá",
+            "city": "Salvador",
+            "url": "https://www.google.com/maps/search/?api=1&query=Restaurante%20Yemanj%C3%A1%2C%20Salvador%2C%20Brazil"
+          },
+          {
+            "name": "Casa de Tereza",
+            "city": "Salvador",
+            "url": "https://www.google.com/maps/search/?api=1&query=Casa%20de%20Tereza%2C%20Salvador%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "acaraje",
+        "name": "Acarajé",
+        "native_name": "Acarajé",
+        "description": "A fritter of black-eyed peas fried in dendê oil, split and filled with shrimp and vatapá.",
+        "cultural_significance": "In Salvador, the baianas who prepare and sell acarajé carry an Afro-Brazilian tradition with roots in Candomblé.",
+        "estimated_price": 20,
+        "restaurants": [
+          {
+            "name": "Acarajé da Cira",
+            "city": "Salvador",
+            "url": "https://www.google.com/maps/search/?api=1&query=Acaraj%C3%A9%20da%20Cira%2C%20Salvador%2C%20Brazil"
+          },
+          {
+            "name": "Acarajé da Dinha",
+            "city": "Salvador",
+            "url": "https://www.google.com/maps/search/?api=1&query=Acaraj%C3%A9%20da%20Dinha%2C%20Salvador%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "churrasco",
+        "name": "Churrasco",
+        "native_name": "Churrasco",
+        "description": "A rodízio meal with a changing selection of grilled meats carved from skewers at the table.",
+        "cultural_significance": "This way of grilling draws on the cattle country of southern Brazil. Ask for picanha, the prized rump cap.",
+        "estimated_price": 200,
+        "restaurants": [
+          {
+            "name": "Fogo de Chão Moema",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Fogo%20de%20Ch%C3%A3o%20Moema%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          },
+          {
+            "name": "Barbacoa",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Barbacoa%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          }
+        ]
+      },
+      {
+        "id": "pastel",
+        "name": "Pastel",
+        "native_name": "Pastel",
+        "description": "A crisp, blistered pastry pocket fried to order, filled with cheese or seasoned minced meat.",
+        "cultural_significance": "At a São Paulo open-air market, pair a hot pastel with a cold glass of fresh sugarcane juice.",
+        "estimated_price": 14,
+        "restaurants": [
+          {
+            "name": "Pastel da Maria Santana",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Pastel%20da%20Maria%20Santana%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          },
+          {
+            "name": "Hocca Bar",
+            "city": "São Paulo",
+            "url": "https://www.google.com/maps/search/?api=1&query=Hocca%20Bar%2C%20S%C3%A3o%20Paulo%2C%20Brazil"
+          }
+        ]
+      }
+    ]
+  }
+]
