@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { api, addItems, type Menu } from "../../services/api";
 import { useStore } from "../../services/store";
-import { Bill, Currency } from "../cart/Cart";
+import { Bill } from "../cart/Bill";
+import { Currency } from "../cart/Cart";
 import { Editor } from "./Editor";
 import { Failure } from "../../components/Failure";
 function Collection({
@@ -24,7 +25,7 @@ function Collection({
   mine: boolean;
   shared: boolean;
 }) {
-  const { token, save, items, busy, notify } = useStore();
+  const { token, editCart, items, busy, notify } = useStore();
   const queries = useQueryClient();
   const [editing, set] = useState(false);
   const [expanded, open] = useState(shared);
@@ -105,8 +106,8 @@ function Collection({
               notify("Adding this menu would exceed 99 servings of one dish.");
               return;
             }
-            if (await save(addItems(items, menu.items)))
-              notify("Added to cart");
+            editCart(addItems(items, menu.items));
+            notify("Added to cart");
           }}
         >
           <Plus size={18} aria-hidden="true" /> Add to cart
@@ -175,9 +176,17 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
   return (
     <div className="sheet">
       <div className="record-title">
-        <h1>{mine ? "My menus" : shared ? "Shared menu" : "Explore menus"}</h1>
+        <h1>
+          {mine ? "My menus" : shared ? "Shared menu" : "Community menus"}
+        </h1>
         <Currency />
       </div>
+      {mode === "public" && (
+        <p className="explore-note">
+          Try combinations of dishes from different countries. Add a shared menu
+          to your cart and make it your own.
+        </p>
+      )}
       {mine && !token ? (
         <section className="empty-page">
           <img src="/images/tonkotsu-ramen.webp" alt="" />

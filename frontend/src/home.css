@@ -1,182 +1,67 @@
+main:has(.hero) {
+  display: grid;
+  align-items: center;
+}
 .hero {
   display: grid;
-  grid-template-columns: 46% 54%;
-  align-items: center;
-  padding: clamp(2.5rem, 6vh, 5rem) 0;
-}
-.introduction {
-  min-width: 0;
-  padding-left: 3%;
-}
-.hero h1 {
-  font-size: clamp(3.4rem, 6.18vw, 5.75rem);
-  line-height: 1.01;
-  font-weight: 510;
-  letter-spacing: -0.032em;
-  word-spacing: 0.025em;
-  font-variation-settings: "opsz" 48;
-}
-.lead {
-  margin: 1.5rem 0 1.875rem;
-  font-size: clamp(1.125rem, 1.53vw, 1.375rem);
-  line-height: 1.55;
-  max-width: min(39ch, 91%);
-  color: var(--muted);
-  text-wrap: pretty;
-}
-.hero-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem clamp(1.25rem, 2.4vw, 2.25rem);
+  justify-items: center;
+  text-align: center;
+  padding: clamp(1rem, 3svh, 3rem) 0 clamp(1.5rem, 4svh, 4rem);
 }
 .cover {
-  display: block;
-  width: 100%;
+  width: min(100%, 64svh, 39.375rem);
   mix-blend-mode: multiply;
-  transform: rotate(1deg);
-  transition: transform 0.35s ease;
+  margin-bottom: clamp(1rem, 2svh, 1.5rem);
 }
 .cover img {
   width: 100%;
 }
-.index {
-  padding-bottom: clamp(2.5rem, 5vw, 4rem);
+.hero h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4.25rem);
+  font-variation-settings: "opsz" 48;
+  letter-spacing: -0.04em;
 }
-.index h2 {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  font-size: clamp(1.6rem, 2.25vw, 2.1rem);
-}
-.index h2::before,
-.index h2::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: var(--line);
-}
-.destinations {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: clamp(1.5rem, 2.35vw, 2.25rem);
-  row-gap: 1.75rem;
-}
-.destination {
-  flex: 0 0 calc(100% / 7);
-  min-width: min(8rem, 100%);
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.3rem;
-  text-align: center;
+.lead {
+  margin: 1rem 0 1.5rem;
+  font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
+  max-width: 56ch;
   color: var(--muted);
-  font-size: 1rem;
+  text-wrap: balance;
 }
-.destination .stamp {
-  width: clamp(5.5rem, 7.8vw, 7rem);
-  margin-bottom: 0.65rem;
-  transition: transform 0.24s ease;
+.open-menu {
+  display: inline-flex;
+  gap: 1rem;
+  align-items: center;
+  font-weight: 600;
+  padding: 0.625rem 1.375rem;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
 }
-.destination strong {
-  font: 510 clamp(1.19rem, 1.58vw, 1.45rem)/1.25 var(--serif);
-  color: var(--text);
-  letter-spacing: -0.025em;
-}
-.destination:is(:hover, :focus-visible) strong {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-@media (hover: hover) {
-  .cover:hover {
-    transform: rotate(-1deg);
-  }
-  .destination:hover .stamp {
-    transform: translateY(-4px);
-  }
-}
-@media (max-width: 65.625em) {
-  .hero {
-    grid-template-columns: 48% 52%;
-  }
-  .introduction {
-    padding-left: 0;
-  }
-  .hero-actions {
-    column-gap: 1rem;
-  }
-  .hero-actions .action {
-    padding-inline: 1.1rem;
-  }
-  .destinations {
-    max-width: 46rem;
-    margin-inline: auto;
-  }
-  .destination {
-    flex-basis: 25%;
-  }
-}
-@media (max-width: 50em) {
-  .hero {
-    grid-template-columns: 100%;
-    justify-items: center;
-    text-align: center;
-    padding: 2.25rem 0;
-    gap: 1.875rem;
-  }
-  .hero h1 {
-    font-size: clamp(2.75rem, 12.25vw, 4.75rem);
-  }
-  .lead {
-    margin: 1.125rem auto 1.375rem;
-    max-width: min(38ch, 100%);
-    text-wrap: balance;
-  }
-  .hero-actions {
-    justify-content: center;
-    gap: 0.75rem 1.5rem;
-  }
-  .cover {
-    max-width: 30rem;
-  }
-  .index h2 {
-    gap: 1rem;
-  }
-}
-@media (max-width: 36.25em) {
-  .destination {
-    flex-basis: 33.333%;
-  }
-  .destination .stamp {
-    width: 4.75rem;
-  }
-  .destination strong {
-    font-size: 1.125rem;
-  }
-  .destination:last-child {
-    flex-basis: 50%;
-  }
-}
-@media (max-width: 28.125em) {
-  .hero-actions .textlink {
-    display: none;
-  }
-  .destination {
-    flex-basis: 50%;
-  }
-  .destination .stamp {
-    width: 5.5rem;
-  }
+.open-menu:hover {
+  background: var(--text);
+  color: var(--paper);
 }
 
-@media (max-width: 19em) {
-  .hero h1 {
-    font-size: 1.95rem;
+@media (max-height: 45em) {
+  .hero {
+    padding-block: 1rem;
   }
-  .index h2 {
-    gap: 0.375rem;
+  .cover {
+    width: min(100%, 54svh);
+    margin-bottom: 0.625rem;
+  }
+  .lead {
+    margin: 0.75rem 0 1rem;
+  }
+}
+@media (max-width: 23em) {
+  .cover {
+    max-width: 46svh;
+  }
+  .lead {
+    font-size: 1rem;
+  }
+  .hero h1 {
+    font-size: 2rem;
   }
 }

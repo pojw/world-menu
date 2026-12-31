@@ -36,6 +36,10 @@ try {
   await owner.reload();
   await owner.getByLabel("Home currency").selectOption("GBP");
   await owner.locator(".total").getByText(/GBP/).waitFor();
+  await owner
+    .locator(".country-rate")
+    .filter({ hasText: /1 GBP ≈ .* JPY/ })
+    .waitFor();
   const increase = button(owner, "Increase Tacos al pastor");
   await increase.focus();
   await owner.keyboard.press("Enter");
@@ -48,7 +52,7 @@ try {
     await increase.evaluate((el) => el === document.activeElement),
     "Quantity controls retain focus during repricing",
   );
-  await owner.getByText("Sign in to save a menu").click();
+  await owner.getByText("Sign in to save cart").click();
   await owner.getByLabel("Username").fill(account);
   const response = owner.waitForResponse((r) => r.url().endsWith("/dev/login"));
   await button(owner, "Sign in").click();
@@ -56,9 +60,38 @@ try {
   await owner.getByRole("heading", { name: account }).waitFor();
   await owner.getByLabel("Cart", { exact: true }).click();
   await owner.locator(".line").nth(1).waitFor();
+  const savedItems = async () => {
+    const result = await owner.request.get(origin + "/api/me", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    assert(result.ok());
+    return (await result.json()).items;
+  };
+  assert.deepEqual(await savedItems(), []);
+  const saveCart = button(owner, "Save cart");
+  await owner.route("**/api/cart", (route) => route.fulfill({ status: 503 }), {
+    times: 1,
+  });
+  await saveCart.click();
+  await owner
+    .getByRole("status")
+    .filter({ hasText: "Could not save" })
+    .waitFor();
+  assert.deepEqual(await savedItems(), []);
+  await saveCart.click();
+  await owner.getByText("Cart saved", { exact: true }).waitFor();
+  const snapshot = await savedItems();
+  assert.equal(snapshot.length, 2);
+  await increase.click();
+  assert.deepEqual(await savedItems(), snapshot);
+  await owner.reload();
+  await owner
+    .getByLabel("Tacos al pastor quantity")
+    .filter({ hasText: "2" })
+    .waitFor();
   await button(owner, "Save as menu").click();
   await owner.locator("input[name=name]").fill(name);
-  await owner.locator("dialog select").first().selectOption("public");
+  await owner.getByLabel("Visibility").selectOption("public");
   await owner.locator("input[name=anonymous]").check();
   const created = owner.waitForResponse(
     (r) => r.url().endsWith("/menus") && r.request().method() === "POST",
@@ -77,12 +110,50 @@ try {
   await guest.getByLabel("Cart", { exact: true }).click();
   await guest.locator(".line").nth(1).waitFor();
   await button(owner, "Edit").click();
-  await owner.locator("dialog select").first().selectOption("private");
+  const editor = owner.getByRole("dialog", { name: "Edit menu" });
+  const country = editor.getByRole("combobox", {
+    name: "Country",
+    exact: true,
+  });
+  const dish = editor.getByRole("combobox", { name: "Dish", exact: true });
+  assert.equal(await country.inputValue(), "");
+  assert.equal(await dish.locator("optgroup").count(), 7);
+  await country.selectOption("BR");
+  assert.equal(await dish.locator("optgroup").count(), 1);
+  await dish.selectOption("feijoada");
+  await button(editor, "Add dish").click();
+  await editor.getByLabel("Feijoada quantity").waitFor();
+  await button(editor, "Increase Gyoza").click();
+  await editor.getByLabel("Gyoza quantity").filter({ hasText: "2" }).waitFor();
+  await button(editor, "Cancel").click();
+  assert(
+    await button(owner, "Edit").evaluate((el) => el === document.activeElement),
+  );
+  await button(owner, "Edit").click();
+  await editor.getByLabel("Gyoza quantity").filter({ hasText: "1" }).waitFor();
+  assert.equal(await editor.locator(".line").count(), 2);
+  await dish.selectOption("bibimbap");
+  await button(editor, "Add dish").click();
+  await editor.getByLabel("Bibimbap quantity").waitFor();
+  const details = editor.locator("summary");
+  await details.click();
+  const title = editor.getByLabel("Menu name");
+  await title.fill("");
+  await details.click();
+  await button(editor, "Save menu").click();
+  await title.waitFor();
+  assert(await title.evaluate((input) => !input.validity.valid));
+  await title.fill(name);
+  await editor.getByLabel("Visibility").selectOption("private");
   const saved = owner.waitForResponse((r) => r.request().method() === "PATCH");
   await button(owner, "Save menu").click();
   const privateResponse = await saved;
   assert(privateResponse.ok());
-  assert.equal((await privateResponse.json()).is_anonymous, true);
+  const updated = await privateResponse.json();
+  assert.equal(updated.is_anonymous, true);
+  assert.equal(updated.items.length, 3);
+  assert(updated.items.some((i) => i.dish_id === "bibimbap"));
+  assert.deepEqual(await savedItems(), snapshot);
   assert.equal(
     (
       await guest.request.get(origin + "/api/shared/" + menu.share_token)

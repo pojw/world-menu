@@ -15,7 +15,24 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+it("loads the saved account without submitting new guest items", async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(Response.json(profile));
+  vi.stubGlobal("fetch", fetch);
+  await expect(loadProfile(session)).resolves.toEqual(profile);
+  expect(fetch.mock.calls.map(([path]) => path)).toEqual(["/api/me"]);
+  expect(readGuest()).toEqual(items);
+});
+
+function seedLegacyMerge() {
+  localStorage.setItem(
+    "wm:pending:user-a",
+    JSON.stringify({ merge_id: "original", items }),
+  );
+  localStorage.setItem("wm:merging-owner", session.userId);
+}
+
 it("retains the same merge key after a lost response and clears pending data only on success", async () => {
+  seedLegacyMerge();
   const fetch = vi
     .fn()
     .mockRejectedValueOnce(new Error("failed network"))
@@ -35,6 +52,7 @@ it("retains the same merge key after a lost response and clears pending data onl
   expect(store.has("wm:pending:user-a")).toBe(false);
 });
 it("lets a guest edit an invalid cart after an explicit rejection", async () => {
+  seedLegacyMerge();
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(

@@ -47,22 +47,11 @@ export async function loadProfile({ userId, token }: Session) {
   const previous = localStorage.getItem(mergingOwner);
   if (previous && previous !== userId) detachPendingGuest(previous);
 
-  // A replay after logout can be followed by a genuinely new guest cart.
+  // Finish uncertain writes initiated by older clients with their original ID.
   const stored = localStorage.getItem(pendingKey);
-  const attached = previous === userId;
-  const requests = [];
-  if (stored) requests.push({ payload: JSON.parse(stored), attached });
-  const guest = readGuest();
-  if (guest.length && !attached) {
-    requests.push({
-      payload: { merge_id: crypto.randomUUID(), items: guest },
-      attached: true,
-    });
-  }
-  for (const request of requests) {
-    const { payload, attached } = request;
-    localStorage.setItem(pendingKey, JSON.stringify(payload));
-    if (attached) localStorage.setItem(mergingOwner, userId);
+  if (stored) {
+    const payload = JSON.parse(stored);
+    const attached = previous === userId;
     try {
       await api("/cart/merge", "POST", payload, token);
     } catch (err) {

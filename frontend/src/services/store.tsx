@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -11,6 +12,7 @@ import {
   type Profile,
   RequestError,
   currencies,
+  addItems,
   api,
   type Country,
   type Item,
@@ -34,7 +36,9 @@ type Store = {
   items: Item[];
   currency: string;
   busy: boolean;
-  save: (items: Item[]) => Promise<boolean>;
+  editCart: (items: Item[]) => void;
+  saveCart: () => Promise<void>;
+  cartChanged: boolean;
   choose: (code: string) => void;
   notify: (message: string) => void;
   login: (session: Session) => void;
@@ -47,6 +51,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     supabase ? undefined : devMode ? readLocalSession() : null,
   );
   const [guest, setGuest] = useState(readGuest);
+  const [draft, setDraft] = useState<{ owner: string; items: Item[] } | null>(
+    null,
+  );
   const [preference, setPreference] = useState(
     currencies.find((c) => c === localStorage.getItem("wm:currency")) || "USD",
   );
@@ -68,10 +75,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     retry: (count, err) =>
       count === 0 && (!(err instanceof RequestError) || err.status >= 500),
   });
+  useLayoutEffect(() => {
+    if (!session || !me.data) return;
+    const additions = readGuest();
+    if (!additions.length) return;
+    const items = addItems(me.data.items, additions);
+    if (
+      additions.some(
+        (a) =>
+          a.quantity +
+            (me.data.items.find((i) => i.dish_id === a.dish_id)?.quantity ??
+              0) >
+          99,
+      )
+    )
+      notify("Combined quantities are limited to 99 servings per dish.");
+    setDraft({ owner: session.userId, items });
+    localStorage.removeItem(guestKey);
+    setGuest([]);
+  }, [session?.userId, me.data]);
   useEffect(() => {
     const auth = supabase?.auth.onAuthStateChange((event, s) => {
       if (event === "SIGNED_OUT") {
         if (session) detachPendingGuest(session.userId);
+        setDraft(null);
         setGuest(readGuest());
         cache.clear();
       }
@@ -96,6 +123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem(localSession);
     cache.clear();
     setGuest(readGuest());
+    setDraft(null);
     setSession(null);
   }
   async function persist(
@@ -112,10 +140,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           profileKey,
           (old: Profile | undefined) => old && { ...old, ...body },
         );
-      } else if ("items" in body) {
-        localStorage.setItem(guestKey, JSON.stringify(body.items));
-        setGuest(body.items);
-      } else {
+      } else if ("preferred_currency" in body) {
         localStorage.setItem("wm:currency", body.preferred_currency);
         setPreference(body.preferred_currency);
       }
@@ -152,16 +177,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   if (session === undefined || countries.isPending || (session && me.isPending))
     return <p className="my-24 text-center">Opening the journal…</p>;
   const profile = session ? me.data : undefined;
+  const activeDraft = draft && draft.owner === session?.userId ? draft : null;
+  const items = activeDraft?.items ?? profile?.items ?? guest;
+  function editCart(next: Item[]) {
+    if (session) setDraft({ owner: session.userId, items: next });
+    else {
+      setGuest(next);
+      try {
+        localStorage.setItem(guestKey, JSON.stringify(next));
+      } catch {
+        notify(
+          "Browser storage is unavailable. Your cart will last until you reload.",
+        );
+      }
+    }
+  }
+  async function saveCart() {
+    if (!activeDraft || !(await persist("/cart", { items }))) return;
+    setDraft((current) => (current === activeDraft ? null : current));
+    notify("Cart saved");
+  }
   return (
     <Context.Provider
       value={{
         countries: countries.data,
         token,
         profile,
-        items: profile?.items ?? guest,
+        items,
         currency: profile?.preferred_currency ?? preference,
         busy,
-        save: (items) => persist("/cart", { items }),
+        editCart,
+        saveCart,
+        cartChanged: !!activeDraft,
         choose: (preferred_currency) =>
           void persist("/me", { preferred_currency }),
         notify,

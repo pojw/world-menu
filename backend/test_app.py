@@ -146,6 +146,10 @@ def test_quote(monkeypatch):
     for _ in range(2):
         result = client.post("/api/quote", json=request).json()
         assert result["total"] == "24.00"
+        assert {g["currency"]: g["rate"] for g in result["groups"]} == {
+            "USD": "1.25",
+            "JPY": "187.5",
+        }
         assert not result["stale"]
     mock.assert_called_once()
     with connect() as db:

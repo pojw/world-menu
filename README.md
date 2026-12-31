@@ -37,13 +37,13 @@ Local demo sign-in uses a username only. Anyone with local access can use that i
 
 ## Try it
 
-Open Japan, expand a second dish, add it and one from Mexico, then switch the cart to GBP. Reload and sign in with a demo username. The account currency takes over at sign-in and defaults to USD. The guest dishes appear in your cart alongside any previously saved dishes. Choose **Save cart** to keep the selection in your account. Further edits take effect immediately. Reload before saving to return to the last saved cart. Use **Save as menu** to create a separate named collection. Publish anonymously, open Explore in a private window, then set the original to private and reload the shared link.
+Choose **Open the menu**, select Japan, expand a second dish, add it and one from Mexico, then switch the cart to GBP. Reload and sign in with a demo username. The account currency takes over at sign-in and defaults to USD. The guest dishes appear in your cart alongside any previously saved dishes. Choose **Save cart** to keep the selection in your account. Further edits take effect immediately. Reload before saving to return to the last saved cart. Use **Save as menu** to create a separate named collection. Publish anonymously and open Explore in a private window. In My menus, edit the saved menu, choose a country and add a dish. Cancel and reopen to check that the draft was discarded. Open **Menu details and sharing**, set the original to private, save and reload the shared link.
 
 ## Verify
 
 Run `./check.sh` after installation for backend lint, formatting, isolated PostgreSQL tests, frontend unit tests, TypeScript and production build. The test cluster is temporary. Check the journeys in [requirements](docs/requirements.md) on desktop and mobile as well.
 
-With both local services running and Google Chrome installed, run `(cd frontend && node book.journey.mjs)` for keyboard focus, page turns and restaurant dialogs. Run `(cd frontend && node journey.mjs)` for a two-session browser test. It creates a temporary demo identity, publishes a sample to local Explore, verifies revocation and deletes that identity. Use a local demo database only.
+With both local services running and Google Chrome installed, run `(cd frontend && node shell.journey.mjs)` for home, navigation and account settings. Run `(cd frontend && node book.journey.mjs)` for keyboard focus, page turns, screen fit and restaurant dialogs. Run `(cd frontend && node journey.mjs)` for a two-session browser test. It creates a temporary demo identity, publishes a sample to local Explore, verifies revocation and deletes that identity. Use a local demo database only.
 
 ## Run the configured Supabase project
 

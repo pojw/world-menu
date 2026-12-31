@@ -33,13 +33,13 @@ function Leaf({
   onSelect: (id: string) => void;
 }) {
   const expanded = dishes.find((d) => d.id === selection) ?? dishes[0];
-  const { items, save, busy, notify } = useStore();
+  const { items, editCart, busy, notify } = useStore();
   const dialog = useRef<HTMLDialogElement>(null);
-  const add = async (d: Dish) => {
+  const add = (d: Dish) => {
     if (items.some((i) => i.dish_id === d.id && i.quantity === 99))
       return notify("Maximum of 99 per dish.");
-    if (await save(addItems(items, [{ dish_id: d.id, quantity: 1 }])))
-      notify(d.name + " added to cart");
+    editCart(addItems(items, [{ dish_id: d.id, quantity: 1 }]));
+    notify(d.name + " added to cart");
   };
   return (
     <section
@@ -65,7 +65,8 @@ function Leaf({
               });
             }}
           >
-            <img src={"/images/" + d.id + ".webp"} alt="" />
+            <img className="thumb" src={"/images/" + d.id + ".webp"} alt="" />
+            <img className="plate" src={"/images/" + d.id + ".webp"} alt="" />
             <strong>{d.name}</strong>
             <span className="price">
               {money(d.estimated_price, country.currency)}
@@ -79,27 +80,35 @@ function Leaf({
           >
             <Plus size={21} />
           </button>
-          {expanded === d && (
+          <div
+            className="details"
+            aria-hidden={expanded !== d}
+            inert={expanded !== d}
+          >
             <div className="story">
               {d.native_name !== d.name && (
                 <p className="font-semibold">{d.native_name}</p>
               )}
-              <p>{d.description}</p>
-              <p className="fieldnote">{d.cultural_significance}</p>
+              <p>
+                <b>Description:</b> {d.description}
+              </p>
+              <p className="fieldnote">
+                <b>Fun fact:</b> {d.cultural_significance}
+              </p>
               <button
-                className="textlink"
+                className="venues"
                 onClick={() => dialog.current?.showModal()}
               >
-                <MapPin size={18} /> Where to try it
+                <MapPin size={18} /> Find restaurants
               </button>
             </div>
-          )}
+          </div>
         </div>
       ))}
       <div className="folio">
         <span>— {num} —</span>
       </div>
-      <dialog key={num} ref={dialog} aria-label="Where to try it">
+      <dialog key={num} ref={dialog} aria-label="Find restaurants">
         <button
           aria-label="Close"
           className="float-right round"
@@ -107,7 +116,7 @@ function Leaf({
         >
           <X />
         </button>
-        <p className="label">Where to try</p>
+        <p className="label">Restaurants serving</p>
         <h2>{expanded.name}</h2>
         {expanded.restaurants.map((r) => (
           <p key={r.name} className="my-4">
@@ -170,6 +179,8 @@ export function Book() {
     const active = rail?.querySelector<HTMLElement>("[aria-pressed=true]");
     if (!rail || !active) return;
     const center = () => {
+      rail.scrollTop =
+        active.offsetTop - (rail.clientHeight - active.clientHeight) / 2;
       rail.scrollLeft =
         active.offsetLeft - (rail.clientWidth - active.clientWidth) / 2;
     };
@@ -182,7 +193,7 @@ export function Book() {
     const p = pages[idx];
     if (!p) return;
     if (book.current && book.current.getBoundingClientRect().top < -60) {
-      tabs.current?.scrollIntoView({ block: "start" });
+      book.current.scrollIntoView({ block: "start" });
     }
     const path = "/menu/" + p.country.code.toLowerCase() + "?page=" + p.n;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -301,7 +312,7 @@ export function Book() {
         >
           <ChevronLeft />
         </button>
-        <span aria-live="polite" className="label">
+        <span aria-live="polite" className="sr-only">
           {wide ? "Pages " : "Page "}
           {start + 1}
           {wide && pages[start + 1] ? "–" + (start + 2) : ""} of {pages.length}

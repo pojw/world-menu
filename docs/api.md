@@ -34,6 +34,7 @@ Example with a dated reference rate. The date and freshness depend on the databa
   "groups": [{
     "code": "JP",
     "currency": "JPY",
+    "rate": "1",
     "lines": [{"dish_id":"gyoza","quantity":2,"subtotal":"900","converted":"900"}],
     "subtotal": "900",
     "converted": "900"
@@ -41,7 +42,7 @@ Example with a dated reference rate. The date and freshness depend on the databa
 }
 ```
 
-Quote amounts are decimal strings. Each subtotal is local and each converted value uses the requested currency. The first quote in a UTC week can fetch rates. Display stale results with a warning.
+Quote amounts are decimal strings. Each group’s `rate` gives local currency units per one requested currency unit, calculated before line rounding. Each subtotal is local and each converted value uses the requested currency. The first quote in a UTC week can fetch rates. Display stale results with a warning.
 
 ## Signed-in operations
 
@@ -57,7 +58,7 @@ Quote amounts are decimal strings. Each subtotal is local and each converted val
 | PATCH | `/menus/{id}` | Update supplied fields and return the menu. Replacing items requires a nonempty array. |
 | DELETE | `/menus/{id}` | Remove an owned menu and its link, returning 204 |
 
-Normal cart edits are client-side. On Save cart, send the full draft to `PUT /cart`. Quotes and named menus can use the current draft independently. For legacy merge requests, keep the merge UUID and payload together for uncertain retries. The backend adds quantities once per account and merge ID. Replays return the original result. Reload `/me` for current state. On a lost response across sign-out, the first account retains its pending operation. Subsequent guest selections get a new UUID.
+Normal cart edits are client-side. On Save cart, send the full draft to `PUT /cart`. Quotes and named menus can use the current draft independently. For legacy merge requests, keep the merge UUID and payload together for uncertain retries. The backend adds quantities once per account and merge ID. Replays return the original result. Reload `/me` for current state. On a lost response across sign-out, the first account retains its pending operation. New guest selections enter the signed-in draft when the user signs in.
 
 A menu includes id, name, description, visibility, is_anonymous, creator, items and share_token. Creator is null for anonymous publication. Public responses omit account IDs. Visibility defaults to private with a null token. Each visibility change rotates the token for public or unlisted access, or revokes it when made private. Only the owner can mutate the menu.
 

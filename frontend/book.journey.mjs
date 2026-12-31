@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 after(() => browser.close());
 
-test("keyboard focus stays above the mobile page controls", async (t) => {
+test("mobile page controls stay clear of keyboard focus", async (t) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
@@ -22,10 +22,15 @@ test("keyboard focus stays above the mobile page controls", async (t) => {
   await page.keyboard.press("Tab");
   const dish = page.getByRole("button", { name: /^Quesadilla/ });
   assert(await dish.evaluate((el) => el === document.activeElement));
-  const { y, height } = await dish.boundingBox();
-  const controls = await page.locator(".flips").boundingBox();
+  const { x, y, width, height } = await dish.boundingBox();
+  const controls = await page
+    .getByRole("button", { name: "Next page" })
+    .boundingBox();
+
   assert(
-    y + height <= controls.y,
+    x + width <= controls.x ||
+      y + height <= controls.y ||
+      controls.y + controls.height <= y,
     `Keyboard focus ends at ${y + height}px under page controls at ${controls.y}px`,
   );
 });
@@ -60,13 +65,13 @@ test("country links open the right spread and Back closes its venue dialog", asy
     reducedMotion: "reduce",
   });
   t.after(() => page.close());
-  await page.goto(origin);
-  await page.getByRole("link", { name: /Japan Pages 9/ }).click();
+  await page.goto(origin + "/menu");
+  await page.getByRole("button", { name: "Japan", exact: true }).click();
   const japan = page.getByRole("region", { name: "Japan, page 9" });
   await japan.getByRole("button", { name: /^Gyoza/ }).click();
   await page.getByRole("button", { name: "Mexico", exact: true }).click();
   const mexico = page.getByRole("region", { name: "Mexico, page 1" });
-  await mexico.getByRole("button", { name: "Where to try it" }).click();
+  await mexico.getByRole("button", { name: "Find restaurants" }).click();
   const dialog = page.getByRole("dialog");
   assert.equal(await dialog.getByRole("link").count(), 2);
   await page.keyboard.press("ArrowRight");
@@ -82,3 +87,58 @@ test("country links open the right spread and Back closes its venue dialog", asy
   );
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
 });
+
+test("phone page buttons lift the outgoing page forward and restore it on back", async (t) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "no-preference",
+  });
+  t.after(() => page.close());
+  page.setDefaultTimeout(4000);
+  await page.goto(origin + "/menu/jp");
+  for (const [name, face, direction] of [
+    ["Next page", "old", "normal"],
+    ["Previous page", "new", "reverse"],
+  ]) {
+    await page.getByRole("button", { name }).click();
+    await page.waitForFunction(
+      ([face, direction]) =>
+        document
+          .getAnimations()
+          .some(
+            (a) =>
+              a.animationName === "lift" &&
+              a.effect.pseudoElement === `::view-transition-${face}(verso)` &&
+              a.effect.getTiming().direction === direction,
+          ),
+      [face, direction],
+    );
+    await page.waitForFunction(
+      () => !document.getAnimations().some((a) => a.animationName === "lift"),
+    );
+  }
+});
+for (const [width, height] of [
+  [390, 844],
+  [1280, 720],
+]) {
+  test(`long dishes and side controls fit at ${width}x${height}`, async (t) => {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      reducedMotion: "reduce",
+    });
+    t.after(() => page.close());
+    await page.goto(origin + "/menu/kr?page=2");
+    await page.getByRole("button", { name: /^Korean fried chicken/ }).click();
+    await page.evaluate(() => document.fonts.ready);
+    const book = await page.locator(".book").boundingBox();
+    assert(book.y + book.height <= height);
+    for (const name of ["Previous page", "Next page"]) {
+      const arrow = await page.getByRole("button", { name }).boundingBox();
+      assert(arrow.x >= 0 && arrow.x + arrow.width <= width);
+      assert(
+        Math.abs(arrow.y + arrow.height / 2 - book.y - book.height / 2) < 1,
+      );
+    }
+  });
+}

@@ -1,3 +1,4 @@
+import { LogOut, Trash2, Check } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -112,26 +113,22 @@ export function Auth() {
                 required
                 name="username"
                 autoComplete="nickname"
-                aria-describedby="name-note"
                 defaultValue={profile.username}
                 maxLength={48}
               />
             </label>
-            <small id="name-note">
-              This name appears on shared menus unless you hide it.
-              {devMode && " Your demo login stays the same."}
-            </small>
             {message && <p role="alert">{message}</p>}
             <button className="action" disabled={pending}>
+              <Check size={18} aria-hidden="true" />{" "}
               {pending ? "Saving…" : "Save display name"}
             </button>
           </form>
           <div className="account-exit">
-            <button className="textlink" onClick={() => exit()}>
-              Sign out
+            <button onClick={() => exit()}>
+              <LogOut size={17} aria-hidden="true" /> Sign out
             </button>
-            <button className="textlink destructive" onClick={() => exit(true)}>
-              Delete account
+            <button className="destructive" onClick={() => exit(true)}>
+              <Trash2 size={17} aria-hidden="true" /> Delete account
             </button>
           </div>
         </>

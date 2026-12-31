@@ -38,6 +38,7 @@ export type Quote = {
   groups: {
     code: string;
     currency: string;
+    rate: string;
     subtotal: string;
     converted: string;
     lines: (Item & { subtotal: string; converted: string })[];

@@ -45,10 +45,6 @@ function App() {
         Skip to content
       </a>
       <header>
-        <Link to="/" className="brand">
-          <img src="/world.svg" alt="" width="50" height="40" />
-          World Menu
-        </Link>
         <nav aria-label="Main">
           <NavLink to="/" end>
             Home
@@ -57,6 +53,10 @@ function App() {
           <NavLink to="/explore">Explore</NavLink>
           <NavLink to="/my-menus">My menus</NavLink>
         </nav>
+        <Link to="/" className="brand">
+          <img src="/world.svg" alt="" width="50" height="40" />
+          World Menu
+        </Link>
         <div className="tools">
           <div className="cart-tool">
             <NavLink to="/cart" aria-label="Cart" aria-describedby="cart-count">
@@ -106,14 +106,15 @@ function App() {
           </Routes>
         </Suspense>
       </main>
-      <footer>
-        <Link className="signature" to="/">
-          World Menu
-        </Link>
-        <Link to="/about" className="inline-flex items-center gap-1">
-          About the project <ArrowUpRight size={18} />
-        </Link>
-      </footer>
+      {section !== "menu" && (
+        <footer>
+          <span>© {new Date().getFullYear()} World Menu</span>
+          <Link to="/about">About the project</Link>
+          <a href="https://github.com/pojw">
+            Created by @pojw <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </footer>
+      )}
     </>
   );
 }

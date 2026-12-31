@@ -110,6 +110,7 @@ def quote(db, items, target):
         )
     total = amount(Decimal(0), target)
     for group in groups.values():
+        group["rate"] = str(Decimal(rates[group["currency"]]) / Decimal(rates[target]))
         for key in ("subtotal", "converted"):
             group[key] = str(sum(Decimal(line[key]) for line in group["lines"]))
         total += Decimal(group["converted"])

@@ -1,72 +1,42 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, BookOpen } from "lucide-react";
-import { useStore } from "./services/store";
+import { ArrowRight } from "lucide-react";
 import "./home.css";
 
-export function Home() {
-  const { countries } = useStore();
+function OpenMenu() {
   return (
-    <>
-      <section className="hero">
-        <div className="introduction">
-          <h1>
-            A culinary
-            <br />
-            travel journal
-          </h1>
-          <p className="lead">
-            Discover 56 dishes across seven countries. Build a menu and see what
-            it costs in your own currency.
-          </p>
-          <div className="hero-actions">
-            <Link to="/menu" className="action">
-              <BookOpen size={22} /> Open the menu
-            </Link>
-            <Link className="textlink" to="/about">
-              About the project <ArrowUpRight size={18} />
-            </Link>
-          </div>
-        </div>
-        <Link
-          to="/menu"
-          className="cover"
-          tabIndex={-1}
-          aria-label="Open the illustrated menu"
-        >
-          <img
-            src="/journal.webp"
-            srcSet="/journal-small.webp 768w, /journal.webp 1536w"
-            sizes="(max-width:800px) min(95vw, 480px), min(49vw, 710px)"
-            alt="An open sketchbook with ramen and tacos al pastor"
-            width="1536"
-            height="1024"
-            fetchPriority="high"
-          />
-        </Link>
-      </section>
-      <section className="index" aria-labelledby="destinations">
-        <h2 id="destinations">Browse by country</h2>
-        <div className="destinations">
-          {countries.map((country, i) => (
-            <Link
-              className="destination"
-              key={country.code}
-              to={"/menu/" + country.code.toLowerCase()}
-            >
-              <span
-                className="stamp"
-                aria-hidden="true"
-                data-country={country.code}
-              />
-              <strong>{country.name}</strong>
-              <span>
-                Pages {2 * i + 1}–{2 * i + 2}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </>
+    <Link to="/menu" className="open-menu">
+      Open the menu <ArrowRight size={20} aria-hidden="true" />
+    </Link>
+  );
+}
+
+export function Home() {
+  return (
+    <section className="hero">
+      <Link
+        to="/menu"
+        className="cover"
+        tabIndex={-1}
+        aria-label="Open the illustrated menu"
+      >
+        <img
+          src="/journal.webp"
+          srcSet="/journal-small.webp 768w, /journal.webp 1536w"
+          sizes="min(94vw, 64svh, 630px)"
+          alt="An open sketchbook with ramen and tacos al pastor"
+          width="1536"
+          height="1024"
+          fetchPriority="high"
+        />
+      </Link>
+      <h1>What does a local meal cost?</h1>
+      <p className="lead">
+        Discover the stories behind 56 regional dishes, from Mexican tacos to
+        Japanese ramen. Build a menu and see its estimated cost in your
+        currency.
+      </p>
+      <OpenMenu />
+    </section>
   );
 }
 
@@ -94,10 +64,9 @@ export function About() {
       </p>
       <h2>From page to cart</h2>
       <p>
-        A guest cart lives in the browser. Sign in and FastAPI merges it into
-        the account cart. PostgreSQL keeps quantities linked to the right dish
-        and prevents a retried merge from duplicating a meal. Supabase handles
-        identity when configured.
+        A guest cart lives in the browser. Sign in to combine it with your saved
+        dishes. Edits appear immediately. Choose Save cart on the cart page to
+        keep your selection for your next visit.
       </p>
       <h2>How estimates work</h2>
       <p>
@@ -105,9 +74,7 @@ export function About() {
         backend uses USD as a common base and checks Frankfurter reference rates
         on demand each week. This avoids running a dedicated scheduler.
       </p>
-      <Link to="/menu" className="action">
-        <BookOpen size={21} /> Open the menu
-      </Link>
+      <OpenMenu />
     </article>
   );
 }
