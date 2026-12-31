@@ -58,7 +58,7 @@ backend/.venv/bin/python backend/hosted.py serve
 (cd frontend && npm run dev -- --mode hosted --strictPort)
 ```
 
-Use [the hosted-data client](http://127.0.0.1:5174). In Supabase Authentication → URL Configuration set the development Site URL and allow redirects to `http://127.0.0.1:5174/`. Confirm a test email account and verify a saved menu across sessions. Account deletion requires a server-only `SUPABASE_SECRET_KEY` in the ignored backend/.env.hosted.json file. Restart the backend after adding it. Do not rerun init as the scoped login.
+Use [the hosted-data client](http://127.0.0.1:5174). In Supabase Authentication → URL Configuration set the development Site URL and allow redirects to `http://127.0.0.1:5174/`. Confirm a test email account and verify a saved menu across sessions. Account deletion requires a server-only `SUPABASE_SECRET_KEY` in the ignored backend/.env.hosted.json file. Restart the backend after adding it. The helper refuses to run with an owner login in that file. Rerun `init` only to apply schema, catalogue or permission changes. It prompts for the owner password.
 
 ## Deploy on Vercel
 
@@ -66,28 +66,34 @@ Use two projects from the same repository. Set the FastAPI root to `backend` and
 
 Set Production variables separately and redeploy each project after changes.
 
-- Backend uses `SUPABASE_URL` and `DATABASE_URL` with the scoped login, `sslmode=verify-full` and `sslrootcert=supabase-root-2021.crt` relative to the backend root. Leave `WORLD_MENU_LOCAL` unset. Only account deletion requires `SUPABASE_SECRET_KEY`.
+- Backend uses `SUPABASE_URL` and `DATABASE_URL` with the restricted `world_menu_api` login that `init` creates, never the `postgres` owner. Copy both from backend/.env.hosted.json and set `sslmode=verify-full` and `sslrootcert=supabase-root-2021.crt` in place of the local absolute path. The path is relative to the backend root. Leave `WORLD_MENU_LOCAL` unset. Only account deletion requires `SUPABASE_SECRET_KEY`.
 - Frontend uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key). Allow the frontend URL in Supabase Auth redirects. The API destination lives in `frontend/vercel.json`. Never put database or admin credentials in Vite variables.
 
 Check `/docs` and `/api/catalog` on the backend, then `/api/catalog` on the frontend. The backend has no homepage.
 
 ## Provisioning another development project
 
-Use a separate project with email authentication and ES256 or RS256 signing. In [Supabase](https://supabase.com/dashboard), find the project reference under project settings, the **session pooler** hostname in Connect, and the publishable and secret keys under API Keys. The database password is the one set at creation. Allow `http://127.0.0.1:5174/` in Authentication URL Configuration and use it as the Site URL for this development project.
+Use a separate project with email authentication and ES256 or RS256 signing. In [Supabase](https://supabase.com/dashboard), find the project reference under project settings, the **session pooler** hostname in Connect, and the publishable and secret keys under API Keys. The database owner password is the one set at creation. Only `init` asks for it, and it is never saved. Allow `http://127.0.0.1:5174/` in Authentication URL Configuration and use it as the Site URL for this development project.
 
-From the root, after installing dependencies, run these locally. Enter secrets only at the hidden prompts. The secret key enables account deletion and may be omitted for the first check.
+From the root, after installing dependencies, run these locally. Confirm the project shown by `init` before entering the owner password, and use only a dedicated project. Enter secrets only at the hidden prompts. The secret key enables account deletion and may be omitted for the first check.
 
 ```sh
 backend/.venv/bin/python backend/hosted.py configure
+backend/.venv/bin/python backend/hosted.py init
 backend/.venv/bin/python backend/hosted.py check
 ```
 
-The helper writes ignored files `backend/.env.hosted.json` (contains database credentials) and `frontend/.env.hosted.local` (public values only). Keep both local. It refuses to overwrite them. The check command tests the Auth settings endpoint with the public key, inspects published signing algorithms and reads the database schema status over verified TLS. It does not exercise the admin secret or log in.
+`configure` generates a random password for the restricted `world_menu_api` login and writes ignored files `backend/.env.hosted.json` (contains that login) and `frontend/.env.hosted.local` (public values only). Keep both local. It refuses to overwrite them.
 
-Confirm the project URL before running init. It creates the world_menu schema and upserts the catalogue. Use only a dedicated project. Start the API, then run the last command in another terminal from the root.
+`init` connects as the owner, creates the world_menu schema, upserts the catalogue and applies [the role grants and row policies](backend/hosted_permissions.sql). It then enables the restricted login with the password from this checkout, so running it from a second checkout replaces the password used by the first and by any deployment. The API and `check` only use the restricted login, which cannot change the schema or catalogue.
+
+The check command tests the Auth settings endpoint with the public key, inspects published signing algorithms and reads the database schema status as the restricted login over verified TLS. It fails until `init` has created that login. It does not exercise the admin secret or log in.
+
+If an earlier setup saved the `postgres` owner login, the helper stops. Move both ignored files aside, then run `configure` and `init` again. Existing data is kept.
+
+Start the API, then run the last command in another terminal from the root.
 
 ```sh
-backend/.venv/bin/python backend/hosted.py init
 backend/.venv/bin/python backend/hosted.py serve
 (cd frontend && npm run dev -- --mode hosted --strictPort)
 ```
