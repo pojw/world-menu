@@ -60,6 +60,17 @@ backend/.venv/bin/python backend/hosted.py serve
 
 Use [the hosted-data client](http://127.0.0.1:5174). In Supabase Authentication → URL Configuration set the development Site URL and allow redirects to `http://127.0.0.1:5174/`. Confirm a test email account and verify a saved menu across sessions. Account deletion requires a server-only `SUPABASE_SECRET_KEY` in the ignored backend/.env.hosted.json file. Restart the backend after adding it. Do not rerun init as the scoped login.
 
+## Deploy on Vercel
+
+Use two projects from the same repository. Set the FastAPI root to `backend` and the Vite root to `frontend`. Keep Ruff settings in `ruff.toml`. A lint-only `pyproject.toml` can cause Vercel to skip `requirements.txt`.
+
+Set Production variables separately and redeploy each project after changes.
+
+- Backend uses `SUPABASE_URL` and `DATABASE_URL` with the scoped login, `sslmode=verify-full` and `sslrootcert=supabase-root-2021.crt` relative to the backend root. Leave `WORLD_MENU_LOCAL` unset. Only account deletion requires `SUPABASE_SECRET_KEY`.
+- Frontend uses `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (publishable key). Allow the frontend URL in Supabase Auth redirects. The API destination lives in `frontend/vercel.json`. Never put database or admin credentials in Vite variables.
+
+Check `/docs` and `/api/catalog` on the backend, then `/api/catalog` on the frontend. The backend has no homepage.
+
 ## Provisioning another development project
 
 Use a separate project with email authentication and ES256 or RS256 signing. In [Supabase](https://supabase.com/dashboard), find the project reference under project settings, the **session pooler** hostname in Connect, and the publishable and secret keys under API Keys. The database password is the one set at creation. Allow `http://127.0.0.1:5174/` in Authentication URL Configuration and use it as the Site URL for this development project.
