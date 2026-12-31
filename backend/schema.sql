@@ -61,3 +61,7 @@ CREATE TABLE IF NOT EXISTS rates (
   quotes jsonb
 );
 INSERT INTO rates DEFAULT VALUES ON CONFLICT DO NOTHING;
+
+CREATE INDEX IF NOT EXISTS cart_dish ON world_menu.cart (dish_id);
+CREATE INDEX IF NOT EXISTS dishes_country ON world_menu.dishes (country_code, position);
+CREATE INDEX IF NOT EXISTS menu_items_dish ON world_menu.menu_items (dish_id);

@@ -59,7 +59,10 @@ export function Auth() {
         const result = register
           ? await supabase.auth.signUp({
               ...fields,
-              options: { data: { username } },
+              options: {
+                data: { username },
+                emailRedirectTo: location.origin + "/",
+              },
             })
           : await supabase.auth.signInWithPassword(fields);
         if (result.error) throw result.error;
@@ -89,58 +92,83 @@ export function Auth() {
     }
   }
   return (
-    <section className="narrow max-w-md">
+    <section className="narrow account">
+      <div className="account-title">
+        <div>
+          {profile && <p className="byline">Your account</p>}
+          <h1>
+            {profile ? profile.username : register ? "Register" : "Sign in"}
+          </h1>
+        </div>
+        <span className="stamp" data-country="world" aria-hidden="true" />
+      </div>
       {profile ? (
         <>
-          <p className="label">Your account</p>
-          <h1>{profile.username}</h1>
           <Currency />
-          <form className="mb-6" onSubmit={rename}>
+          <form className="mb-6" onSubmit={rename} aria-busy={pending}>
             <label>
               Display name
               <input
                 required
                 name="username"
+                autoComplete="nickname"
+                aria-describedby="name-note"
                 defaultValue={profile.username}
                 maxLength={48}
               />
             </label>
-            <small>
-              {devMode ? "Your demo login stays the same. " : ""}Visible on
-              shared menus unless you hide your username.
+            <small id="name-note">
+              This name appears on shared menus unless you hide it.
+              {devMode && " Your demo login stays the same."}
             </small>
+            {message && <p role="alert">{message}</p>}
             <button className="action" disabled={pending}>
-              Save display name
+              {pending ? "Saving…" : "Save display name"}
             </button>
           </form>
-          <p>
-            <button className="action" onClick={() => exit()}>
+          <div className="account-exit">
+            <button className="textlink" onClick={() => exit()}>
               Sign out
             </button>
-          </p>
-          <button className="textlink" onClick={() => exit(true)}>
-            Delete account
-          </button>
+            <button className="textlink destructive" onClick={() => exit(true)}>
+              Delete account
+            </button>
+          </div>
         </>
       ) : (
         <>
-          <h1>{register ? "Register" : "Sign in"}</h1>
+          {!devMode && (
+            <p>
+              {register
+                ? "Create a private collection of menus and choose which ones to share."
+                : "Open your saved menus and pick up where you left off."}
+            </p>
+          )}
+          {devMode && import.meta.env.VITE_HAS_HOSTED_CONFIG && (
+            <a
+              className="textlink"
+              href={`http://127.0.0.1:5174/${register ? "register" : "login"}`}
+            >
+              {register ? "Register with Supabase" : "Sign in with Supabase"}
+            </a>
+          )}
           {devMode && (
             <p>
-              Local demo only. Use a fictional username. Anyone using the same
-              name can open this demo account.
+              Use a fictional username for this local demo. Anyone with the same
+              username can open the account.
             </p>
           )}
           {!devMode && !supabase ? (
             <p>Account access requires Supabase configuration.</p>
           ) : (
-            <form onSubmit={submit}>
+            <form onSubmit={submit} aria-busy={pending}>
               {(devMode || register) && (
                 <label>
                   Username
                   <input
                     required
                     name="username"
+                    autoComplete={devMode ? "username" : "nickname"}
                     minLength={3}
                     maxLength={30}
                   />
@@ -150,33 +178,51 @@ export function Auth() {
                 <>
                   <label>
                     Email
-                    <input type="email" required name="email" />
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      required
+                      name="email"
+                    />
                   </label>
                   <label>
                     Password
                     <input
                       required
                       minLength={8}
+                      autoComplete={
+                        register ? "new-password" : "current-password"
+                      }
                       type="password"
                       name="password"
+                      aria-describedby={register ? "password-note" : undefined}
                     />
                   </label>
+                  {register && (
+                    <small id="password-note">Use at least 8 characters.</small>
+                  )}
                 </>
               )}
+              {message && <p role="status">{message}</p>}
               <button className="action" disabled={pending}>
-                {register ? "Create account" : "Sign in"}
+                {pending
+                  ? register
+                    ? "Creating account…"
+                    : "Signing in…"
+                  : register
+                    ? "Create account"
+                    : "Sign in"}
               </button>
             </form>
           )}
-          <Link
-            className="textlink mt-6"
-            to={register ? "/login" : "/register"}
-          >
-            {register ? "Sign in" : "Create account"}
-          </Link>
+          <div className="account-switch">
+            {register ? "Already have an account?" : "New to World Menu?"}
+            <Link className="textlink" to={register ? "/login" : "/register"}>
+              {register ? "Sign in" : "Create account"}
+            </Link>
+          </div>
         </>
       )}
-      {message && <p role="status">{message}</p>}
     </section>
   );
 }

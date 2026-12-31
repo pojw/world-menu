@@ -8,19 +8,24 @@ import {
   useLocation,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { Globe2, ShoppingBag, UserRound, ArrowUpRight } from "lucide-react";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { ShoppingBag, UserRound, ArrowUpRight } from "lucide-react";
 import { StoreProvider, useStore } from "./services/store";
 import { Home, About } from "./Home";
 import { Book } from "./features/book/Book";
 import { Cart } from "./features/cart/Cart";
-import { Menus } from "./features/menus/Menus";
-import { Auth } from "./features/auth/Auth";
 import "@fontsource-variable/dm-sans/index.css";
-import "@fontsource-variable/fraunces/index.css";
+import "@fontsource-variable/fraunces/standard.css";
 import "@fontsource-variable/fraunces/wght-italic.css";
-import "@fontsource/ibm-plex-mono/latin-500.css";
+
 import "./styles.css";
+const Menus = lazy(() =>
+  import("./features/menus/Menus").then(({ Menus }) => ({ default: Menus })),
+);
+const Auth = lazy(() =>
+  import("./features/auth/Auth").then(({ Auth }) => ({ default: Auth })),
+);
+
 const client = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, staleTime: Infinity, refetchOnWindowFocus: false },
@@ -28,18 +33,23 @@ const client = new QueryClient({
 });
 function App() {
   const { items, profile } = useStore();
+  const count = items.reduce((n, i) => n + i.quantity, 0);
   const { pathname } = useLocation();
-  useEffect(() => {
-    if (!pathname.startsWith("/menu/")) window.scrollTo(0, 0);
-  }, [pathname]);
+  const section = pathname.split("/")[1];
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [section]);
   return (
     <>
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
       <header>
         <Link to="/" className="brand">
-          <Globe2 size={29} strokeWidth={1.5} />
+          <img src="/world.svg" alt="" width="50" height="40" />
           World Menu
         </Link>
-        <nav>
+        <nav aria-label="Main">
           <NavLink to="/" end>
             Home
           </NavLink>
@@ -48,54 +58,68 @@ function App() {
           <NavLink to="/my-menus">My menus</NavLink>
         </nav>
         <div className="tools">
-          <NavLink
-            className="flex items-center gap-2"
-            to="/cart"
-            aria-label="Cart"
-          >
-            <ShoppingBag size={20} />
-            <span className="counter">
-              {items.reduce((n, i) => n + i.quantity, 0)}
+          <div className="cart-tool">
+            <NavLink to="/cart" aria-label="Cart" aria-describedby="cart-count">
+              <ShoppingBag size={21} /> <span className="tool-name">Cart</span>
+            </NavLink>
+            <span id="cart-count" className="counter">
+              {count}
+              <span className="sr-only">
+                {" "}
+                {count === 1 ? "serving" : "servings"}
+              </span>
             </span>
-          </NavLink>
+          </div>
           <NavLink
             className="flex items-center gap-2"
             to={profile ? "/account" : "/login"}
             aria-label={profile ? "Account" : "Sign in"}
           >
             <UserRound size={20} />
-            <span className="hidden sm:inline">
-              {profile ? "Account" : "Sign in"}
-            </span>
+            <span className="tool-name">{profile ? "Account" : "Sign in"}</span>
           </NavLink>
         </div>
       </header>
-      <main>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/menu/:country?" element={<Book />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/my-menus" element={<Menus mode="mine" />} />
-          <Route path="/explore" element={<Menus mode="public" />} />
-          <Route path="/shared/:token" element={<Menus mode="shared" />} />
-          {["account", "login", "register"].map((s) => (
-            <Route key={s} path={"/" + s} element={<Auth />} />
-          ))}
-          <Route path="*" element={<Link to="/">Return to the journal</Link>} />
-        </Routes>
+      <main id="content" tabIndex={-1}>
+        <Suspense
+          fallback={
+            <p role="status" className="my-24 text-center">
+              Opening the journal…
+            </p>
+          }
+        >
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/menu/:country?" element={<Book />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/my-menus" element={<Menus mode="mine" />} />
+            <Route path="/explore" element={<Menus mode="public" />} />
+            <Route path="/shared/:token" element={<Menus mode="shared" />} />
+            {["account", "login", "register"].map((s) => (
+              <Route key={s} path={"/" + s} element={<Auth />} />
+            ))}
+            <Route
+              path="*"
+              element={<Link to="/">Return to the journal</Link>}
+            />
+          </Routes>
+        </Suspense>
       </main>
       <footer>
-        <span className="label">World Menu · Vol. 01</span>
+        <Link className="signature" to="/">
+          World Menu
+        </Link>
         <Link to="/about" className="inline-flex items-center gap-1">
-          Behind the project <ArrowUpRight size={15} />
+          About the project <ArrowUpRight size={18} />
         </Link>
       </footer>
     </>
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
+  // Only the book opts into animated navigation, respecting reduced motion.
+  <BrowserRouter useTransitions={false}>
     <QueryClientProvider client={client}>
       <StoreProvider>
         <App />

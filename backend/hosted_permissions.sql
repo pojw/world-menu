@@ -1,0 +1,25 @@
+-- Apply once as project owner after schema creation. Login credentials are provisioned separately.
+CREATE ROLE world_menu_api NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+GRANT USAGE ON SCHEMA world_menu TO world_menu_api;
+GRANT SELECT ON ALL TABLES IN SCHEMA world_menu TO world_menu_api;
+GRANT INSERT, UPDATE, DELETE ON world_menu.profiles,world_menu.cart,world_menu.menus,world_menu.menu_items TO world_menu_api;
+GRANT INSERT ON world_menu.merges,world_menu.deleted_users TO world_menu_api;
+GRANT UPDATE ON world_menu.rates TO world_menu_api;
+ALTER TABLE world_menu.countries ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.countries FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.dishes ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.dishes FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.profiles FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.deleted_users ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.deleted_users FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.cart ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.cart FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.merges ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.merges FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.menus ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.menus FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.menu_items ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.menu_items FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.rates ENABLE ROW LEVEL SECURITY;
+CREATE POLICY api_only ON world_menu.rates FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');

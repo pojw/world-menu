@@ -48,3 +48,20 @@ it("lets a guest edit an invalid cart after an explicit rejection", async () => 
   expect(readGuest()).toEqual(items);
   expect(store.has("wm:pending:user-a")).toBe(false);
 });
+it("retains a rejected detached cart without overwriting new guest items", async () => {
+  const old = JSON.stringify({
+    merge_id: "original",
+    items: [{ dish_id: "gyoza", quantity: 2 }],
+  });
+  localStorage.setItem("wm:pending:user-a", old);
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(
+      Response.json({ detail: "Over limit" }, { status: 409 }),
+    )
+    .mockResolvedValueOnce(Response.json(profile));
+  vi.stubGlobal("fetch", fetch);
+  expect((await loadProfile(session)).mergeWarning).toContain("pending");
+  expect(localStorage.getItem("wm:pending:user-a")).toBe(old);
+  expect(readGuest()).toEqual(items);
+});

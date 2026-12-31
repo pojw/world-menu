@@ -2,11 +2,17 @@
 
 A culinary travel journal with 56 illustrated dishes across seven countries. Build a private cart, compare estimated local and home prices and publish a named menu with optional attribution.
 
-[Product requirements](docs/requirements.md) · [Architecture](docs/architecture.md) · [HTTP API](docs/api.md) · [Content sources](docs/sources.md) · [Agent instructions](AGENTS.md)
+[Product requirements](docs/requirements.md) · [Architecture](docs/architecture.md) · [Design system](docs/design-system.md) · [HTTP API](docs/api.md) · [Content sources](docs/sources.md) · [Agent instructions](AGENTS.md)
+
+## Choose a login
+
+On the configured Mac, run `./start-hosted.sh` from the project root to start both services for [Supabase email sign-in](http://127.0.0.1:5174/login). This uses the hosted database. Stop both services with Ctrl-C. The launcher uses `lsof` to verify the API owns port 8792. For separate startup commands see [hosted development](#run-the-configured-supabase-project).
+
+Port 5173 is the separate username-only demo. Its accounts, sessions and carts stay local. Use it for browser tests.
 
 ## Run locally
 
-Use a POSIX shell with Python 3.14, Node 20.20+ and npm, and PostgreSQL 18 tools including initdb and pg_ctl on PATH. Use a regular account. Run from the repository root.
+Run from the repository root in a POSIX shell as a regular user. The tested setup uses Python 3.14, Node 20.20.2, npm 10.8.2 and PostgreSQL 18. Put `initdb` and `pg_ctl` on PATH.
 
 ```sh
 python3 -m venv backend/.venv
@@ -37,8 +43,42 @@ Open Japan, expand a second dish, add it and one from Mexico, then switch the ca
 
 Run `./check.sh` after installation for backend lint, formatting, isolated PostgreSQL tests, frontend unit tests, TypeScript and production build. The test cluster is temporary. Check the journeys in [requirements](docs/requirements.md) on desktop and mobile as well.
 
-With both local services running and Google Chrome installed, run `(cd frontend && node journey.mjs)` for a two-session browser test. It creates a temporary demo identity, publishes a sample to local Explore, verifies revocation and deletes that identity. Use a local demo database only.
+With both local services running and Google Chrome installed, run `(cd frontend && node book.journey.mjs)` for keyboard focus, page turns and restaurant dialogs. Run `(cd frontend && node journey.mjs)` for a two-session browser test. It creates a temporary demo identity, publishes a sample to local Explore, verifies revocation and deletes that identity. Use a local demo database only.
 
-## Hosted configuration
+## Run the configured Supabase project
 
-For Supabase use an isolated project, asymmetric signing keys, and a PostgreSQL connection with schema privileges. Set DATABASE_URL, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the backend environment and leave WORLD_MENU_LOCAL unset. From backend/ run `.venv/bin/python -m app` to initialise, then `.venv/bin/uvicorn app:app --port 8791`. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in frontend/.env.local before building. Never expose the service role to Vite. Production needs a same-origin /api route and an SPA fallback. See [operational limits](docs/architecture.md#operational-boundaries). Hosted services and deployment are outside the local demo.
+On the configured workstation the private schema, catalogue and scoped login already exist. Start the hosted-data API and web client in separate terminals from the project root. Keep the demo on 5173 separate.
+
+```sh
+backend/.venv/bin/python backend/hosted.py check
+backend/.venv/bin/python backend/hosted.py serve
+```
+
+```sh
+(cd frontend && npm run dev -- --mode hosted --strictPort)
+```
+
+Use [the hosted-data client](http://127.0.0.1:5174). In Supabase Authentication → URL Configuration set the development Site URL and allow redirects to `http://127.0.0.1:5174/`. Confirm a test email account and verify a saved menu across sessions. Account deletion requires a server-only `SUPABASE_SECRET_KEY` in the ignored backend/.env.hosted.json file. Restart the backend after adding it. Do not rerun init as the scoped login.
+
+## Provisioning another development project
+
+Use a separate project with email authentication and ES256 or RS256 signing. In [Supabase](https://supabase.com/dashboard), find the project reference under project settings, the **session pooler** hostname in Connect, and the publishable and secret keys under API Keys. The database password is the one set at creation. Allow `http://127.0.0.1:5174/` in Authentication URL Configuration and use it as the Site URL for this development project.
+
+From the root, after installing dependencies, run these locally. Enter secrets only at the hidden prompts. The secret key enables account deletion and may be omitted for the first check.
+
+```sh
+backend/.venv/bin/python backend/hosted.py configure
+backend/.venv/bin/python backend/hosted.py check
+```
+
+The helper writes ignored files `backend/.env.hosted.json` (contains database credentials) and `frontend/.env.hosted.local` (public values only). Keep both local. It refuses to overwrite them. The check command tests the Auth settings endpoint with the public key, inspects published signing algorithms and reads the database schema status over verified TLS. It does not exercise the admin secret or log in.
+
+Confirm the project URL before running init. It creates the world_menu schema and upserts the catalogue. Use only a dedicated project. Start the API, then run the last command in another terminal from the root.
+
+```sh
+backend/.venv/bin/python backend/hosted.py init
+backend/.venv/bin/python backend/hosted.py serve
+(cd frontend && npm run dev -- --mode hosted --strictPort)
+```
+
+Open [the hosted-data client](http://127.0.0.1:5174) and confirm a test email account. Verify a saved menu across sign-out and sign-in. The API listens on 8792. The local demo on 5173/8791 stays separate. Never use the demo login or browser test with hosted data. For deployment, supply the same variables through host-managed secrets, leave WORLD_MENU_LOCAL unset and use a same-origin /api route and SPA fallback. See [operational limits](docs/architecture.md#operational-boundaries).

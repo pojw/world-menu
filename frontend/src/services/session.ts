@@ -67,6 +67,17 @@ export async function loadProfile({ userId, token }: Session) {
       await api("/cart/merge", "POST", payload, token);
     } catch (err) {
       if (err instanceof RequestError && [409, 422].includes(err.status)) {
+        // Detached data is private to the original account. Keep it available
+        // for a later retry without overwriting a new browser cart.
+        if (!attached) {
+          const current = await api<Profile>("/me", "GET", undefined, token);
+          return {
+            ...current,
+            mergeWarning:
+              err.message +
+              ". Earlier items are still pending. Adjust the account cart and reload to retry.",
+          };
+        }
         localStorage.removeItem(pendingKey);
         if (attached) localStorage.removeItem(mergingOwner);
         throw new RequestError(

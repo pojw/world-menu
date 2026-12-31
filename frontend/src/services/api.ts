@@ -25,6 +25,7 @@ export type Menu = {
   share_token: string | null;
 };
 export type Profile = {
+  mergeWarning?: string;
   username: string;
   preferred_currency: string;
   items: Item[];

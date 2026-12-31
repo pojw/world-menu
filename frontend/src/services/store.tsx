@@ -50,6 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [preference, setPreference] = useState(
     currencies.find((c) => c === localStorage.getItem("wm:currency")) || "USD",
   );
+  const [logoutError, setLogoutError] = useState("");
   const [notice, notify] = useState("");
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -87,8 +88,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setSession(value);
   }
   async function logout() {
+    if (supabase) {
+      const { error } = await supabase.auth.signOut({ scope: "local" });
+      if (error) throw error;
+    }
     if (session) detachPendingGuest(session.userId);
-    if (supabase) await supabase.auth.signOut({ scope: "local" });
     localStorage.removeItem(localSession);
     cache.clear();
     setGuest(readGuest());
@@ -130,9 +134,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return (
       <>
         <Failure error={me.error} retry={me.refetch} />
-        <button className="action m-6" onClick={logout}>
+        <button
+          className="action m-6"
+          onClick={() =>
+            logout().catch(() =>
+              setLogoutError(
+                "Sign-out failed. Check your connection and try again.",
+              ),
+            )
+          }
+        >
           Sign out
         </button>
+        {logoutError && <p role="alert">{logoutError}</p>}
       </>
     );
   if (session === undefined || countries.isPending || (session && me.isPending))
@@ -155,6 +169,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         logout,
       }}
     >
+      {profile?.mergeWarning && (
+        <p className="p-3 text-center" role="alert">
+          {profile.mergeWarning}
+        </p>
+      )}
       {children}
       {notice && (
         <div className="notice" role="status">

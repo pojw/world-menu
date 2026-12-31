@@ -1,35 +1,38 @@
-import { useState, useRef, useEffect, type CSSProperties } from "react";
+import "./book.css";
+import {
+  useState,
+  useRef,
+  ViewTransition,
+  startTransition,
+  addTransitionType,
+  useLayoutEffect,
+} from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
   Plus,
-  ChevronsLeft,
-  ChevronsRight,
+  ArrowLeft,
+  ArrowRight,
   MapPin,
   X,
 } from "lucide-react";
 import { addItems, money, type Country, type Dish } from "../../services/api";
 import { useStore } from "../../services/store";
-const inks: Record<string, string> = {
-  JP: "#ad3725",
-  US: "#324f71",
-  CN: "#952219",
-  KR: "#385782",
-  MX: "#13755c",
-  RU: "#6d3553",
-  BR: "#296738",
-};
 function Leaf({
   country,
   dishes,
   num,
+  selection,
+  onSelect,
 }: {
   country: Country;
   dishes: Dish[];
   num: number;
+  selection?: string;
+  onSelect: (id: string) => void;
 }) {
-  const [expanded, set] = useState(dishes[0]);
+  const expanded = dishes.find((d) => d.id === selection) ?? dishes[0];
   const { items, save, busy, notify } = useStore();
   const dialog = useRef<HTMLDialogElement>(null);
   const add = async (d: Dish) => {
@@ -41,15 +44,27 @@ function Leaf({
   return (
     <section
       className="leaf"
-      style={{ "--ink": inks[country.code] } as CSSProperties}
+      data-country={country.code}
+      aria-label={country.name + ", page " + num}
     >
-      <div className="flex justify-between items-center mb-3">
+      <div className="chapter">
         <h2>{country.name}</h2>
-        <span className="stamp">{country.code}</span>
+        <span>Estimates in {country.currency}</span>
+        <span className="stamp" aria-hidden="true" />
       </div>
       {dishes.map((d) => (
         <div className={expanded === d ? "entry open" : "entry"} key={d.id}>
-          <button aria-expanded={expanded === d} onClick={() => set(d)}>
+          <button
+            aria-expanded={expanded === d}
+            onClick={(event) => {
+              const target = event.currentTarget;
+              onSelect(d.id);
+              requestAnimationFrame(() => {
+                if (target.getBoundingClientRect().top < 0)
+                  target.scrollIntoView({ block: "start" });
+              });
+            }}
+          >
             <img src={"/images/" + d.id + ".webp"} alt="" />
             <strong>{d.name}</strong>
             <span className="price">
@@ -62,31 +77,29 @@ function Leaf({
             aria-label={"Add " + d.name + " to cart"}
             onClick={() => add(d)}
           >
-            <Plus size={17} />
+            <Plus size={21} />
           </button>
           {expanded === d && (
             <div className="story">
               {d.native_name !== d.name && (
                 <p className="font-semibold">{d.native_name}</p>
               )}
-              <p>
-                {d.description} {d.cultural_significance}
-              </p>
+              <p>{d.description}</p>
+              <p className="fieldnote">{d.cultural_significance}</p>
               <button
                 className="textlink"
                 onClick={() => dialog.current?.showModal()}
               >
-                <MapPin size={15} /> Where to try it
+                <MapPin size={18} /> Where to try it
               </button>
             </div>
           )}
         </div>
       ))}
-      <div className="label flex justify-between mt-3">
-        <span>Estimates in {country.currency}</span>
+      <div className="folio">
         <span>— {num} —</span>
       </div>
-      <dialog ref={dialog} aria-label="Where to try it">
+      <dialog key={num} ref={dialog} aria-label="Where to try it">
         <button
           aria-label="Close"
           className="float-right round"
@@ -122,9 +135,11 @@ export function Book() {
   const { country } = useParams();
   const [q] = useSearchParams();
   const nav = useNavigate();
-  const media = "(min-width: 850px)";
+  const media = "(min-width: 960px)";
+  const [selections, select] = useState<Record<number, string>>({});
+  const tabs = useRef<HTMLDivElement>(null);
+  const book = useRef<HTMLDivElement>(null);
   const [wide, setWide] = useState(matchMedia(media).matches);
-  const [dir, direction] = useState(0);
   const touch = useRef({ x: 0, y: 0 });
   const pages = countries.flatMap((c) =>
     Array.from({ length: Math.ceil(c.dishes.length / 4) }, (_, i) => ({
@@ -150,21 +165,53 @@ export function Book() {
       : requested;
   const step = wide ? 2 : 1;
   const start = Math.floor(actual / step) * step;
+  useLayoutEffect(() => {
+    const rail = tabs.current;
+    const active = rail?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (!rail || !active) return;
+    const center = () => {
+      rail.scrollLeft =
+        active.offsetLeft - (rail.clientWidth - active.clientWidth) / 2;
+    };
+    center();
+    const observer = new ResizeObserver(center);
+    observer.observe(rail);
+    return () => observer.disconnect();
+  }, [ci, wide]);
   function go(idx: number) {
     const p = pages[idx];
     if (!p) return;
-    direction(idx < start ? -1 : 1);
-    nav("/menu/" + p.country.code.toLowerCase() + "?page=" + p.n);
+    if (book.current && book.current.getBoundingClientRect().top < -60) {
+      tabs.current?.scrollIntoView({ block: "start" });
+    }
+    const path = "/menu/" + p.country.code.toLowerCase() + "?page=" + p.n;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      nav(path);
+      return;
+    }
+    startTransition(() => {
+      addTransitionType(idx < start ? "backward" : "forward");
+      nav(path);
+    });
   }
   const jump = (n: number) =>
     go(pages.findIndex((p) => p.country === countries[n]));
-  useEffect(() => {
+  // A second key can arrive before the previous page animation finishes.
+  useLayoutEffect(() => {
     const m = matchMedia(media);
     const resize = () => setWide(m.matches);
     const keyboard = (e: KeyboardEvent) => {
-      if (document.querySelector("dialog[open]")) return;
-      if (e.key === "ArrowRight") go(start + step);
-      if (e.key === "ArrowLeft") go(start - step);
+      if (
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        go(start + (e.key === "ArrowRight" ? step : -step));
+      }
     };
     m.addEventListener("change", resize);
     window.addEventListener("keydown", keyboard);
@@ -174,19 +221,40 @@ export function Book() {
     };
   });
   return (
-    <div className="bookcase">
-      <div className="tabs">
-        {countries.map((c, i) => (
-          <button key={c.code} aria-pressed={ci === i} onClick={() => jump(i)}>
-            {c.name}
-          </button>
-        ))}
+    <div className="bookcase" ref={book}>
+      <h1 className="sr-only">World Menu</h1>
+      <div className="chapter-controls">
+        <button
+          aria-label="Previous country"
+          title={countries[ci - 1]?.name}
+          disabled={!ci}
+          onClick={() => jump(ci - 1)}
+        >
+          <ArrowLeft />
+        </button>
+        <div className="tabs" role="group" aria-label="Countries" ref={tabs}>
+          {countries.map((c, i) => (
+            <button
+              key={c.code}
+              data-country={c.code}
+              aria-pressed={ci === i}
+              onClick={() => jump(i)}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+        <button
+          aria-label="Next country"
+          title={countries[ci + 1]?.name}
+          disabled={ci + 1 >= countries.length}
+          onClick={() => jump(ci + 1)}
+        >
+          <ArrowRight />
+        </button>
       </div>
       <div
-        className={
-          "book " + (dir === 1 ? "forward" : dir === -1 ? "backward" : "")
-        }
-        key={start}
+        className="book"
         onTouchStart={(e) => {
           const t = e.touches[0];
           touch.current = { x: t.clientX, y: t.clientY };
@@ -203,17 +271,28 @@ export function Book() {
         }}
       >
         {pages.slice(start, start + step).map((p, i) => (
-          <Leaf key={start + i} {...p} num={start + i + 1} />
+          <ViewTransition
+            key={i}
+            name={i === 0 ? "verso" : "recto"}
+            default="none"
+            update={{
+              default: "none",
+              forward: "forward",
+              backward: "backward",
+            }}
+          >
+            <Leaf
+              {...p}
+              num={start + i + 1}
+              selection={selections[start + i]}
+              onSelect={(id) =>
+                select((prev) => ({ ...prev, [start + i]: id }))
+              }
+            />
+          </ViewTransition>
         ))}
       </div>
-      <div className="flips flex items-center justify-between gap-2">
-        <button
-          aria-label="Previous country"
-          disabled={!ci}
-          onClick={() => jump(ci - 1)}
-        >
-          <ChevronsLeft /> <span>{countries[ci - 1]?.name || "Previous"}</span>
-        </button>
+      <div className="flips">
         <button
           aria-label="Previous page"
           disabled={!start}
@@ -223,8 +302,9 @@ export function Book() {
           <ChevronLeft />
         </button>
         <span aria-live="polite" className="label">
+          {wide ? "Pages " : "Page "}
           {start + 1}
-          {wide && pages[start + 1] ? "–" + (start + 2) : ""} / {pages.length}
+          {wide && pages[start + 1] ? "–" + (start + 2) : ""} of {pages.length}
         </span>
         <button
           aria-label="Next page"
@@ -233,14 +313,6 @@ export function Book() {
           className="round"
         >
           <ChevronRight />
-        </button>
-        <button
-          aria-label="Next country"
-          disabled={ci + 1 >= countries.length}
-          onClick={() => jump(ci + 1)}
-        >
-          <span>{countries[ci + 1]?.name || "Next"}</span>
-          <ChevronsRight />
         </button>
       </div>
     </div>

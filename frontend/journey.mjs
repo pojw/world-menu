@@ -25,12 +25,29 @@ try {
   await owner.locator(".leaf .entry").nth(1).locator("button").first().click();
   assert.equal(await owner.locator(".leaf .open").count(), 2);
   await owner.locator(".leaf .open .round").first().click();
+  // Adding must not collapse the selected dish or change its facing page.
+  assert.deepEqual(await owner.locator(".open strong").allTextContents(), [
+    "Gyoza",
+    "Nigiri sushi",
+  ]);
   await button(owner, "Mexico").click();
   await owner.locator(".leaf .open .round").first().click();
   await owner.getByLabel("Cart", { exact: true }).click();
   await owner.reload();
   await owner.getByLabel("Home currency").selectOption("GBP");
   await owner.locator(".total").getByText(/GBP/).waitFor();
+  const increase = button(owner, "Increase Tacos al pastor");
+  await increase.focus();
+  await owner.keyboard.press("Enter");
+  await owner
+    .getByLabel("Tacos al pastor quantity")
+    .filter({ hasText: "2" })
+    .waitFor();
+  await owner.locator(".total").getByText(/GBP/).waitFor();
+  assert(
+    await increase.evaluate((el) => el === document.activeElement),
+    "Quantity controls retain focus during repricing",
+  );
   await owner.getByText("Sign in to save a menu").click();
   await owner.getByLabel("Username").fill(account);
   const response = owner.waitForResponse((r) => r.url().endsWith("/dev/login"));
@@ -63,7 +80,9 @@ try {
   await owner.locator("dialog select").first().selectOption("private");
   const saved = owner.waitForResponse((r) => r.request().method() === "PATCH");
   await button(owner, "Save menu").click();
-  assert((await saved).ok());
+  const privateResponse = await saved;
+  assert(privateResponse.ok());
+  assert.equal((await privateResponse.json()).is_anonymous, true);
   assert.equal(
     (
       await guest.request.get(origin + "/api/shared/" + menu.share_token)

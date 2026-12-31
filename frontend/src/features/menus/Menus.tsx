@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import {
+  ChevronDown,
+  Copy,
+  Globe2,
+  Link2,
+  LockKeyhole,
+  Pencil,
+  Plus,
+} from "lucide-react";
 import { api, addItems, type Menu } from "../../services/api";
 import { useStore } from "../../services/store";
 import { Bill, Currency } from "../cart/Cart";
@@ -19,53 +28,70 @@ function Collection({
   const queries = useQueryClient();
   const [editing, set] = useState(false);
   const [expanded, open] = useState(shared);
+  const [deleting, setDeleting] = useState(false);
+  const Visibility = { private: LockKeyhole, unlisted: Link2, public: Globe2 }[
+    menu.visibility
+  ];
   const link = location.origin + "/shared/" + menu.share_token;
   async function remove() {
     if (!confirm("Delete this menu and revoke its link?")) return;
+    setDeleting(true);
     try {
       await api("/menus/" + menu.id, "DELETE", undefined, token);
       await queries.invalidateQueries({ queryKey: ["menus"] });
     } catch (e) {
       notify((e as Error).message);
+    } finally {
+      setDeleting(false);
     }
   }
   return (
-    <article className="collection">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
+    <article className="collection" aria-labelledby={"menu-" + menu.id}>
+      <div className="menu-summary">
         <div>
-          <p className="label">
+          <p className="byline">
+            {mine && <Visibility size={17} aria-hidden="true" />}
             {mine
-              ? menu.visibility + (menu.is_anonymous ? " · Anonymous" : "")
-              : menu.creator || "Anonymous"}
+              ? menu.visibility.charAt(0).toUpperCase() +
+                menu.visibility.slice(1) +
+                (menu.is_anonymous && menu.visibility !== "private"
+                  ? " · Anonymous"
+                  : "")
+              : menu.creator
+                ? "By " + menu.creator
+                : "Anonymous"}
           </p>
-          <h2>{menu.name}</h2>
-          <p>{menu.description}</p>
+          <h2 id={"menu-" + menu.id}>{menu.name}</h2>
+          {menu.description && <p>{menu.description}</p>}
         </div>
-        <div className="flex">
-          {menu.items.slice(0, 3).map((i) => (
-            <img
-              className="size-16"
-              key={i.dish_id}
-              alt=""
-              src={"/images/" + i.dish_id + ".webp"}
-            />
-          ))}
-        </div>
+        {!expanded && (
+          <div className="plates">
+            {menu.items.slice(0, 3).map((i) => (
+              <img
+                loading="lazy"
+                key={i.dish_id}
+                alt=""
+                src={"/images/" + i.dish_id + ".webp"}
+              />
+            ))}
+          </div>
+        )}
       </div>
-      {expanded && <Bill items={menu.items} />}
-      <div className="flex flex-wrap gap-4 mt-5">
+      <div className="record-actions">
         {!shared && (
           <button
             className="textlink"
             aria-expanded={expanded}
+            aria-controls={"details-" + menu.id}
             onClick={() => open(!expanded)}
           >
+            <ChevronDown size={18} aria-hidden="true" />
             {expanded ? "Close" : "View menu"}
           </button>
         )}
         <button
           disabled={busy}
-          className="textlink"
+          className={shared ? "action" : "textlink"}
           onClick={async () => {
             if (
               menu.items.some(
@@ -83,12 +109,16 @@ function Collection({
               notify("Added to cart");
           }}
         >
-          Add to cart
+          <Plus size={18} aria-hidden="true" /> Add to cart
         </button>
         {mine && (
           <>
-            <button className="textlink" onClick={() => set(true)}>
-              Edit
+            <button
+              className="textlink"
+              onClick={() => set(true)}
+              disabled={deleting}
+            >
+              <Pencil size={17} aria-hidden="true" /> Edit
             </button>
             {menu.visibility !== "private" && menu.share_token && (
               <button
@@ -102,21 +132,28 @@ function Collection({
                   }
                 }}
               >
-                Copy link
+                <Copy size={17} aria-hidden="true" /> Copy link
               </button>
             )}
-            <button className="textlink" onClick={remove}>
-              Delete
+            <button
+              className="textlink destructive"
+              onClick={remove}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting…" : "Delete"}
             </button>
           </>
         )}
+      </div>
+      <div id={"details-" + menu.id} hidden={!expanded}>
+        {expanded && <Bill items={menu.items} />}
       </div>
       {editing && <Editor menu={menu} close={() => set(false)} />}
     </article>
   );
 }
 export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
-  const { token, profile } = useStore();
+  const { token, profile, items } = useStore();
   const share = useParams().token;
   const mine = mode === "mine",
     shared = mode === "shared";
@@ -137,29 +174,51 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
   });
   return (
     <div className="sheet">
-      <div className="flex flex-wrap justify-between items-center">
+      <div className="record-title">
         <h1>{mine ? "My menus" : shared ? "Shared menu" : "Explore menus"}</h1>
         <Currency />
       </div>
       {mine && !token ? (
-        <Link className="action" to="/login">
-          Sign in to view your menus
-        </Link>
+        <section className="empty-page">
+          <img src="/images/tonkotsu-ramen.webp" alt="" />
+          <h2>Keep a menu for later</h2>
+          <p>
+            Sign in to save a menu from your cart. It stays private until you
+            choose to share it.
+          </p>
+          <Link className="action" to="/login">
+            Sign in to view your menus
+          </Link>
+        </section>
       ) : menus.error ? (
         <Failure error={menus.error} retry={menus.refetch} />
       ) : menus.isPending ? (
-        <p>Opening menus…</p>
+        <p className="estimate-status" role="status">
+          Opening menus…
+        </p>
       ) : !menus.data.length ? (
-        <>
+        <section className="empty-page">
+          <img
+            src={
+              mine
+                ? "/images/tonkotsu-ramen.webp"
+                : "/images/tacos-al-pastor.webp"
+            }
+            alt=""
+          />
+          <h2>{mine ? "No saved menus yet" : "No published menus yet"}</h2>
           <p>
             {mine
-              ? "Save a combination of dishes from your cart."
-              : "No published menus yet."}
+              ? "Choose dishes in the journal, then save your first menu from your cart."
+              : "Public menus will appear here. Browse the journal to start your own."}
           </p>
-          <Link className="action" to={mine ? "/cart" : "/menu"}>
-            {mine ? "Go to cart" : "Browse dishes"}
+          <Link
+            className="action"
+            to={mine && items.length ? "/cart" : "/menu"}
+          >
+            {mine && items.length ? "Go to cart" : "Browse dishes"}
           </Link>
-        </>
+        </section>
       ) : (
         menus.data.map((menu) => (
           <Collection menu={menu} key={menu.id} mine={mine} shared={shared} />

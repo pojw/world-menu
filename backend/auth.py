@@ -110,17 +110,29 @@ User = Annotated[UUID, Depends(authenticate, scope="function")]
 
 def delete_account(db, uid):
     if not LOCAL:
-        key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        key = os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
         if not key:
             raise HTTPException(503, "Account deletion is not configured")
+        headers = {"apikey": key, "X-Supabase-Api-Version": "2024-01-01"}
+        if not key.startswith("sb_secret_"):
+            headers["Authorization"] = f"Bearer {key}"
         try:
             r = httpx.delete(
                 f"{ISSUER}/admin/users/{uid}",
-                headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                headers=headers,
                 timeout=6,
             )
-            r.raise_for_status()
-        except httpx.HTTPError:
+            # A retry can arrive after Auth committed but its response was lost.
+            if r.status_code == 404:
+                detail = r.json()
+                if (
+                    not isinstance(detail, dict)
+                    or detail.get("error_code", detail.get("code")) != "user_not_found"
+                ):
+                    r.raise_for_status()
+            else:
+                r.raise_for_status()
+        except (httpx.HTTPError, ValueError):
             raise HTTPException(503, "Account deletion unavailable")
         # Supabase access tokens may remain valid until expiry after deletion.
         db.execute("INSERT INTO deleted_users VALUES (%s)", (uid,))

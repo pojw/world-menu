@@ -2,12 +2,14 @@ import { useState, useEffect, useRef, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
+import { Servings } from "../../components/Servings";
 import { addItems, change, api, type Menu } from "../../services/api";
 import { useStore } from "../../services/store";
 export function Editor({ menu, close }: { menu?: Menu; close: () => void }) {
   const { countries, items: cart, token, notify } = useStore();
   const [items, setItems] = useState(menu?.items || cart);
   const [visibility, set] = useState(menu?.visibility || "private");
+  const [anonymous, setAnonymous] = useState(menu?.is_anonymous ?? false);
   const [error, fail] = useState("");
   const [pending, wait] = useState(false);
   const dishes = countries.flatMap((c) => c.dishes);
@@ -17,9 +19,14 @@ export function Editor({ menu, close }: { menu?: Menu; close: () => void }) {
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
+  function dismiss() {
+    dialog.current?.close();
+    close();
+  }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    fail("");
     wait(true);
     try {
       await api(
@@ -30,12 +37,12 @@ export function Editor({ menu, close }: { menu?: Menu; close: () => void }) {
           name: data.get("name"),
           description: data.get("description"),
           visibility,
-          is_anonymous: data.has("anonymous"),
+          is_anonymous: anonymous,
         },
         token,
       );
       await queries.invalidateQueries({ queryKey: ["menus"] });
-      close();
+      dismiss();
       notify("Menu saved");
       nav("/my-menus");
     } catch (e) {
@@ -44,102 +51,135 @@ export function Editor({ menu, close }: { menu?: Menu; close: () => void }) {
     }
   }
   return (
-    <dialog ref={dialog} onCancel={close} aria-label="Edit menu">
-      <button className="round float-right" aria-label="Close" onClick={close}>
-        <X />
-      </button>
-      <h2>{menu ? "Edit menu" : "Save as menu"}</h2>
-      <form onSubmit={submit}>
-        <label>
-          Menu name
-          <input
-            autoFocus
-            name="name"
-            required
-            pattern=".*\S.*"
-            maxLength={100}
-            defaultValue={menu?.name}
-          />
-        </label>
-        <label>
-          Description
-          <textarea
-            name="description"
-            defaultValue={menu?.description}
-            maxLength={1000}
-          />
-        </label>
-        <label>
-          Visibility
-          <select
-            value={visibility}
-            onChange={(e) => set(e.target.value as Menu["visibility"])}
-          >
-            <option value="private">Private · only you</option>
-            <option value="unlisted">Unlisted · anyone with the link</option>
-            <option value="public">Public · visible in Explore</option>
-          </select>
-        </label>
-        {visibility !== "private" && (
+    <dialog
+      ref={dialog}
+      onCancel={(event) => {
+        if (pending) event.preventDefault();
+        else dismiss();
+      }}
+      className="menu-editor"
+      aria-label={menu ? "Edit menu" : "Save as menu"}
+    >
+      <div className="editor-title">
+        <h2>{menu ? "Edit menu" : "Save as menu"}</h2>
+        <button
+          className="round"
+          aria-label="Close"
+          onClick={dismiss}
+          disabled={pending}
+        >
+          <X />
+        </button>
+      </div>
+      <form onSubmit={submit} aria-busy={pending}>
+        <fieldset disabled={pending}>
           <label>
+            Menu name
             <input
-              type="checkbox"
-              name="anonymous"
-              defaultChecked={menu?.is_anonymous}
-            />{" "}
-            Hide my username
+              autoFocus
+              name="name"
+              required
+              pattern=".*\S.*"
+              maxLength={100}
+              defaultValue={menu?.name}
+            />
           </label>
-        )}
-        {menu && (
-          <>
-            {items.map((i) => (
-              <div className="flex gap-3 items-center" key={i.dish_id}>
-                <span className="mr-auto">
-                  {dishes.find((d) => d.id === i.dish_id)?.name}
-                </span>
-                <button
-                  className="round"
-                  type="button"
-                  aria-label={"Decrease " + i.dish_id}
-                  onClick={() => setItems(change(items, i.dish_id, -1))}
-                >
-                  −
-                </button>
-                {i.quantity}
-                <button
-                  className="round"
-                  type="button"
-                  aria-label={"Increase " + i.dish_id}
-                  disabled={i.quantity >= 99}
-                  onClick={() => setItems(change(items, i.dish_id, 1))}
-                >
-                  +
-                </button>
-              </div>
-            ))}
+          <label>
+            Description <span className="font-normal">(optional)</span>
+            <textarea
+              name="description"
+              defaultValue={menu?.description}
+              maxLength={1000}
+            />
+          </label>
+          <label>
+            Visibility
             <select
-              aria-label="Add dish"
-              value=""
-              onChange={(e) =>
-                setItems(
-                  addItems(items, [{ dish_id: e.target.value, quantity: 1 }]),
-                )
-              }
+              aria-describedby="visibility-note"
+              value={visibility}
+              onChange={(e) => set(e.target.value as Menu["visibility"])}
             >
-              <option disabled value="">
-                Add a dish
-              </option>
-              {dishes.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
+              <option value="private">Private</option>
+              <option value="unlisted">Unlisted</option>
+              <option value="public">Public</option>
             </select>
-          </>
-        )}
+          </label>
+          <small id="visibility-note" aria-live="polite">
+            {visibility === "private"
+              ? "Only you can see this menu."
+              : visibility === "unlisted"
+                ? "Anyone with the link can see this menu."
+                : "Anyone can see this menu in Explore."}
+            {menu &&
+              menu.visibility !== "private" &&
+              menu.visibility !== visibility &&
+              " Saving will disable the previous link."}
+          </small>
+          {visibility !== "private" && (
+            <label className="anonymity">
+              <input
+                type="checkbox"
+                name="anonymous"
+                checked={anonymous}
+                onChange={(e) => setAnonymous(e.target.checked)}
+              />{" "}
+              Hide my username
+            </label>
+          )}
+          {menu && (
+            <>
+              {items.map((i) => {
+                const name =
+                  dishes.find((d) => d.id === i.dish_id)?.name ?? i.dish_id;
+                return (
+                  <div className="edit-row" key={i.dish_id}>
+                    <span>{name}</span>
+                    <Servings
+                      name={name}
+                      quantity={i.quantity}
+                      busy={pending}
+                      onChange={(delta) =>
+                        setItems(change(items, i.dish_id, delta))
+                      }
+                    />
+                  </div>
+                );
+              })}
+              {!items.length && (
+                <small role="status">
+                  Add at least one dish to save your menu.
+                </small>
+              )}
+              <select
+                aria-label="Add dish"
+                value=""
+                onChange={(e) =>
+                  setItems(
+                    addItems(items, [{ dish_id: e.target.value, quantity: 1 }]),
+                  )
+                }
+              >
+                <option disabled value="">
+                  Add a dish
+                </option>
+                {dishes.map((d) => (
+                  <option
+                    key={d.id}
+                    value={d.id}
+                    disabled={items.some(
+                      (item) => item.dish_id === d.id && item.quantity >= 99,
+                    )}
+                  >
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+        </fieldset>
         {error && <p role="alert">{error}</p>}
         <button className="action" disabled={pending || !items.length}>
-          Save menu
+          {pending ? "Saving…" : "Save menu"}
         </button>
       </form>
     </dialog>
