@@ -49,7 +49,7 @@
 .tabs button:focus-visible {
   outline-offset: -5px;
 }
-.tabs button:hover {
+.tabs button:not([aria-disabled="true"]):hover {
   color: var(--ink);
   border-color: var(--ink);
 }
@@ -59,6 +59,7 @@
   color: white;
   text-decoration: underline;
   text-underline-offset: 3px;
+  cursor: default;
 }
 .flips {
   display: contents;
@@ -123,12 +124,8 @@
   font-weight: 520;
 }
 .chapter .stamp {
-  grid-area: 1/2/3/3;
+  grid-area: 1/2;
   width: clamp(3rem, 7vh, 4.25rem);
-}
-.chapter span {
-  font-size: 1rem;
-  color: var(--muted);
 }
 
 .entry {
@@ -246,17 +243,15 @@
 }
 .story {
   overflow: hidden;
-  line-height: 1.36;
-  font-size: clamp(1rem, 1.95vh, 1.125rem);
+  line-height: 1.4;
+  font-size: clamp(1.0625rem, 2.1vh, 1.1875rem);
 }
 .story p {
-  margin-top: 0.375rem;
+  margin-top: 0.5rem;
 }
 .fieldnote {
   color: var(--muted);
-  padding-left: 10px;
-  border-left: 2px solid var(--ink);
-  font: italic 410 1em/1.34 var(--serif);
+  font: italic 410 1.0625em/1.38 var(--serif);
 }
 .venues {
   display: inline-flex;
@@ -336,8 +331,11 @@
   .flips button:last-child {
     grid-area: 2 / 1;
   }
+  /* The book can be taller than a phone, so the arrows stay in view. */
   .flips .round {
-    position: relative;
+    position: sticky;
+    align-self: start;
+    top: calc(50svh - 22px);
     background: var(--text);
     color: white;
     border: 4px solid var(--desk);
@@ -347,10 +345,10 @@
     background: var(--control);
   }
   .flips button:first-child {
-    left: -1rem;
+    margin-left: -1rem;
   }
   .flips button:last-child {
-    right: -1rem;
+    margin-right: -1rem;
   }
   .leaf:first-child {
     padding-inline: max(1.625rem, 5%);
@@ -358,11 +356,16 @@
   .entry {
     --gap: 0.375rem;
   }
+  .entry > button:first-child {
+    --thumb: 3.25rem;
+  }
+  /* svh ignores the collapsing browser toolbar, so the plate never resizes
+     while someone scrolls. The page scrolls instead of shrinking the dish. */
   .open > button:first-child {
-    --plate: clamp(3rem, calc(40dvh - 15.5rem), 11rem);
+    --plate: clamp(10rem, 25svh, 13rem);
   }
   .story {
-    font-size: 1rem;
+    font-size: 1.0625rem;
   }
 }
 @media (min-width: 550px) and (max-width: 759px) {
@@ -397,13 +400,10 @@
     --height: min(54rem, calc(100dvh - 8.875rem));
   }
 }
-@media (max-width: 1100px) and (max-height: 910px), (max-height: 730px) {
+@media (min-width: 760px) and (max-width: 1100px) and (max-height: 910px),
+  (min-width: 760px) and (max-height: 730px) {
   .chapter h2 {
     font-size: 1.875rem;
-  }
-  .chapter span {
-    font-size: 0.9375rem;
-    line-height: 1.35;
   }
   .chapter .stamp {
     width: 3.125rem;
@@ -421,12 +421,13 @@
     line-height: 1.3;
   }
 }
-@media (max-height: 820px) and (max-width: 1100px), (max-height: 700px) {
+@media (min-width: 760px) and (max-width: 1100px) and (max-height: 820px),
+  (min-width: 760px) and (max-height: 700px) {
   .story {
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
 }
-@media (max-width: 375px) and (max-height: 770px), (max-height: 665px) {
+@media (min-width: 760px) and (max-height: 665px) {
   .open > button:first-child {
     padding: 0 0 0 3.25rem;
   }
@@ -439,31 +440,6 @@
   }
   .open strong {
     font-size: 1.1875rem;
-  }
-}
-@media (max-width: 759px) and (max-height: 700px) {
-  .chapter {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-  .chapter h2 {
-    font-size: 1.375rem;
-  }
-  .chapter .stamp {
-    display: none;
-  }
-  .chapter span {
-    font-size: 0.875rem;
-  }
-  .story {
-    line-height: 1.25;
-  }
-  .fieldnote {
-    line-height: 1.25;
-  }
-  .entry {
-    padding-block: 0;
   }
 }
 /* Only the two faces of the turning sheet move. The other halves

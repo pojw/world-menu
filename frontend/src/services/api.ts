@@ -63,6 +63,13 @@ export const money = (amount: number | string, currency: string) =>
     currency,
     currencyDisplay: "narrowSymbol",
   }).format(Number(amount));
+/** Stands alone without a currency code, so pesos never read as US dollars. */
+export const localPrice = (amount: number | string, currency: string) =>
+  new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : undefined,
+  }).format(Number(amount));
 export class RequestError extends Error {
   readonly status: number;
   constructor(status: number, message: string) {

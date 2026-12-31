@@ -46,17 +46,21 @@ function App() {
       </a>
       <header>
         <nav aria-label="Main">
-          <NavLink to="/" end>
-            Home
-          </NavLink>
-          <NavLink to="/menu">Menu</NavLink>
-          <NavLink to="/explore">Explore</NavLink>
-          <NavLink to="/my-menus">My menus</NavLink>
+          <div>
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+            <NavLink to="/menu">Menu</NavLink>
+          </div>
+          <Link to="/" className="brand">
+            <img src="/world.svg" alt="" width="50" height="40" />
+            World Menu
+          </Link>
+          <div>
+            <NavLink to="/explore">Explore</NavLink>
+            <NavLink to="/my-menus">My menus</NavLink>
+          </div>
         </nav>
-        <Link to="/" className="brand">
-          <img src="/world.svg" alt="" width="50" height="40" />
-          World Menu
-        </Link>
         <div className="tools">
           <div className="cart-tool">
             <NavLink to="/cart" aria-label="Cart" aria-describedby="cart-count">
@@ -108,11 +112,14 @@ function App() {
       </main>
       {section !== "menu" && (
         <footer>
-          <span>© {new Date().getFullYear()} World Menu</span>
-          <Link to="/about">About the project</Link>
-          <a href="https://github.com/pojw">
-            Created by @pojw <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <p className="footer-name">World Menu</p>
+          <div className="footer-links">
+            <Link to="/about">About the project</Link>
+            <a href="https://github.com/pojw">
+              Created by @pojw <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+          <small>© {new Date().getFullYear()} World Menu</small>
         </footer>
       )}
     </>

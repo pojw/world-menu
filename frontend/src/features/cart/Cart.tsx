@@ -61,17 +61,6 @@ export function Cart() {
         <>
           <Bill items={items} edit={editCart} />
           <div className="cart-actions">
-            <button
-              className="textlink destructive"
-              disabled={busy}
-              onClick={() => confirm("Clear your cart?") && editCart([])}
-            >
-              <Trash2 size={18} aria-hidden="true" />
-              Clear cart
-            </button>
-            <Link to="/menu" className="record-button">
-              <BookOpen size={19} aria-hidden="true" /> Add more dishes
-            </Link>
             {token ? (
               <button
                 className="action"
@@ -86,6 +75,17 @@ export function Cart() {
                 Sign in to save cart
               </Link>
             )}
+            <Link to="/menu" className="record-button">
+              <BookOpen size={19} aria-hidden="true" /> Add more dishes
+            </Link>
+            <button
+              className="textlink destructive"
+              disabled={busy}
+              onClick={() => confirm("Clear your cart?") && editCart([])}
+            >
+              <Trash2 size={18} aria-hidden="true" />
+              Clear cart
+            </button>
           </div>
           {editing && <Editor close={() => set(false)} />}
         </>

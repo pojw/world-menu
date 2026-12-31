@@ -17,7 +17,12 @@ import {
   MapPin,
   X,
 } from "lucide-react";
-import { addItems, money, type Country, type Dish } from "../../services/api";
+import {
+  addItems,
+  localPrice,
+  type Country,
+  type Dish,
+} from "../../services/api";
 import { useStore } from "../../services/store";
 function Leaf({
   country,
@@ -49,7 +54,6 @@ function Leaf({
     >
       <div className="chapter">
         <h2>{country.name}</h2>
-        <span>Estimates in {country.currency}</span>
         <span className="stamp" aria-hidden="true" />
       </div>
       {dishes.map((d) => (
@@ -69,7 +73,7 @@ function Leaf({
             <img className="plate" src={"/images/" + d.id + ".webp"} alt="" />
             <strong>{d.name}</strong>
             <span className="price">
-              {money(d.estimated_price, country.currency)}
+              {localPrice(d.estimated_price, country.currency)}
             </span>
           </button>
           <button
@@ -191,7 +195,8 @@ export function Book() {
   }, [ci, wide]);
   function go(idx: number) {
     const p = pages[idx];
-    if (!p) return;
+    // Turning to the open page would only replay the animation.
+    if (!p || Math.floor(idx / step) * step === start) return;
     if (book.current && book.current.getBoundingClientRect().top < -60) {
       book.current.scrollIntoView({ block: "start" });
     }
@@ -249,7 +254,8 @@ export function Book() {
               key={c.code}
               data-country={c.code}
               aria-pressed={ci === i}
-              onClick={() => jump(i)}
+              aria-disabled={ci === i}
+              onClick={() => ci !== i && jump(i)}
             >
               {c.name}
             </button>

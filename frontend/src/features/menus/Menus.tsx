@@ -212,17 +212,15 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
   ];
   return (
     <div className="sheet">
-      <div className="record-title">
-        <h1>
-          {mine ? "My menus" : shared ? "Shared menu" : "Community menus"}
-        </h1>
-        {explore ? (
+      {explore ? (
+        <>
+          <h1 className="explore-title">Menus shared worldwide</h1>
           <div className="explore-controls">
             <button
               type="button"
               className="round"
               aria-label="Refresh"
-              title="Refresh community menus"
+              title="Refresh menus"
               aria-busy={menus.isFetching}
               disabled={menus.isFetching}
               onClick={() => void menus.refetch()}
@@ -237,15 +235,12 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
             </button>
             <Currency />
           </div>
-        ) : (
+        </>
+      ) : (
+        <div className="record-title">
+          <h1>{mine ? "My menus" : "Shared menu"}</h1>
           <Currency />
-        )}
-      </div>
-      {explore && (
-        <p className="explore-note">
-          Try combinations of dishes from different countries. Add a shared menu
-          to your cart and make it your own.
-        </p>
+        </div>
       )}
       {explore && menus.isRefetchError && (
         <p className="estimate-status" role="status">

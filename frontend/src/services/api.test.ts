@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { addItems, change } from "./api";
+import { addItems, change, localPrice } from "./api";
 describe("cart updates", () => {
   const cart = [
     { dish_id: "a", quantity: 1 },
@@ -19,4 +19,12 @@ describe("cart updates", () => {
     expect(addItems(cart, [{ dish_id: "a", quantity: 99 }])[0].quantity).toBe(
       99,
     ));
+});
+describe("menu prices", () => {
+  it("keeps dollar and yen currencies distinct", () =>
+    expect(
+      ["USD", "MXN", "BRL", "JPY", "CNY"].map((c) => localPrice(110, c)),
+    ).toEqual(["$110", "MX$110", "R$110", "¥110", "CN¥110"]));
+  it("keeps cents when a price has them", () =>
+    expect(localPrice(4.5, "USD")).toBe("$4.50"));
 });

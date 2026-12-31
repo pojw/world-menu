@@ -118,6 +118,28 @@ test("phone page buttons lift the outgoing page forward and restore it on back",
     );
   }
 });
+test("choosing the open country again does not turn the page", async (t) => {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 800 },
+    reducedMotion: "no-preference",
+  });
+  t.after(() => page.close());
+  await page.goto(origin + "/menu/mx");
+  const japan = page.getByRole("button", { name: "Japan", exact: true });
+  await japan.click();
+  await page.getByRole("region", { name: "Japan, page 9" }).waitFor();
+  const turning = () =>
+    document.getAnimations().some((a) => a.animationName === "lift");
+  while (!(await page.evaluate(turning))) await page.waitForTimeout(20);
+  while (await page.evaluate(turning)) await page.waitForTimeout(50);
+  const entries = await page.evaluate(() => history.length);
+  assert.equal(await japan.getAttribute("aria-disabled"), "true");
+  // Playwright refuses to click disabled controls, a reader's mouse does not.
+  await japan.click({ force: true });
+  await page.waitForTimeout(150);
+  assert.equal(await page.evaluate(turning), false);
+  assert.equal(await page.evaluate(() => history.length), entries);
+});
 for (const [width, height] of [
   [390, 844],
   [1280, 720],
@@ -132,13 +154,16 @@ for (const [width, height] of [
     await page.getByRole("button", { name: /^Korean fried chicken/ }).click();
     await page.evaluate(() => document.fonts.ready);
     const book = await page.locator(".book").boundingBox();
-    assert(book.y + book.height <= height);
+    // Desktop fits the window. Phones scroll so the dish stays large.
+    if (width >= 760) assert(book.y + book.height <= height);
+    else
+      assert((await page.locator(".open .plate").boundingBox()).height >= 160);
     for (const name of ["Previous page", "Next page"]) {
       const arrow = await page.getByRole("button", { name }).boundingBox();
       assert(arrow.x >= 0 && arrow.x + arrow.width <= width);
-      assert(
-        Math.abs(arrow.y + arrow.height / 2 - book.y - book.height / 2) < 1,
-      );
+      // The phone book is taller than the screen, so its arrows stay in view.
+      const middle = width < 760 ? height / 2 : book.y + book.height / 2;
+      assert(Math.abs(arrow.y + arrow.height / 2 - middle) < 1);
     }
   });
 }
