@@ -50,14 +50,14 @@ Quote amounts are decimal strings. Each subtotal is local and each converted val
 | GET | `/me` | Return username, preferred_currency and items |
 | PATCH | `/me` | Update username or preferred_currency and return current profile |
 | DELETE | `/me` | Delete account and associated data, returning 204 |
-| PUT | `/cart` | Replace the private selection with the supplied items array, including an empty array. Returns items. |
+| PUT | `/cart` | Save cart replaces the private selection with the full draft, including an empty array. Returns items. |
 | POST | `/cart/merge` | Submit merge_id (UUID) and items. Returns items at time of merge. |
 | GET | `/menus` | List owned menus |
 | POST | `/menus` | Create from name and nonempty items with optional description, visibility and is_anonymous. Return the menu. |
 | PATCH | `/menus/{id}` | Update supplied fields and return the menu. Replacing items requires a nonempty array. |
 | DELETE | `/menus/{id}` | Remove an owned menu and its link, returning 204 |
 
-Keep the merge UUID and payload together for uncertain retries. The backend adds quantities once per account and merge ID. Replays return the original result. Reload `/me` for current state. On a lost response across sign-out, the first account retains its pending operation. Subsequent guest selections get a new UUID.
+Normal cart edits are client-side. On Save cart, send the full draft to `PUT /cart`. Quotes and named menus can use the current draft independently. For legacy merge requests, keep the merge UUID and payload together for uncertain retries. The backend adds quantities once per account and merge ID. Replays return the original result. Reload `/me` for current state. On a lost response across sign-out, the first account retains its pending operation. Subsequent guest selections get a new UUID.
 
 A menu includes id, name, description, visibility, is_anonymous, creator, items and share_token. Creator is null for anonymous publication. Public responses omit account IDs. Visibility defaults to private with a null token. Each visibility change rotates the token for public or unlisted access, or revokes it when made private. Only the owner can mutate the menu.
 

@@ -37,7 +37,7 @@ Local demo sign-in uses a username only. Anyone with local access can use that i
 
 ## Try it
 
-Open Japan, expand a second dish, add it and one from Mexico, then switch the cart to GBP. Reload and sign in with a demo username. The account currency takes over at sign-in and defaults to USD. Changing the display name leaves the local login name unchanged. Save a named menu. Publish anonymously, open Explore in a private window, then set the original to private and reload the shared link.
+Open Japan, expand a second dish, add it and one from Mexico, then switch the cart to GBP. Reload and sign in with a demo username. The account currency takes over at sign-in and defaults to USD. The guest dishes appear in your cart alongside any previously saved dishes. Choose **Save cart** to keep the selection in your account. Further edits take effect immediately. Reload before saving to return to the last saved cart. Use **Save as menu** to create a separate named collection. Publish anonymously, open Explore in a private window, then set the original to private and reload the shared link.
 
 ## Verify
 
