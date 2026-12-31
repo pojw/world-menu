@@ -8,7 +8,7 @@ END $$;
 GRANT USAGE ON SCHEMA world_menu TO world_menu_api;
 GRANT SELECT ON ALL TABLES IN SCHEMA world_menu TO world_menu_api;
 GRANT INSERT, UPDATE, DELETE ON world_menu.profiles,world_menu.cart,world_menu.menus,world_menu.menu_items TO world_menu_api;
-GRANT INSERT ON world_menu.merges,world_menu.deleted_users TO world_menu_api;
+GRANT INSERT ON world_menu.merges,world_menu.deleted_users,world_menu.reports TO world_menu_api;
 GRANT UPDATE ON world_menu.rates TO world_menu_api;
 ALTER TABLE world_menu.countries ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS api_only ON world_menu.countries;
@@ -37,3 +37,9 @@ CREATE POLICY api_only ON world_menu.menu_items FOR ALL TO world_menu_api USING 
 ALTER TABLE world_menu.rates ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS api_only ON world_menu.rates;
 CREATE POLICY api_only ON world_menu.rates FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.reports ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS api_only ON world_menu.reports;
+CREATE POLICY api_only ON world_menu.reports FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');
+ALTER TABLE world_menu.hidden_menus ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS api_only ON world_menu.hidden_menus;
+CREATE POLICY api_only ON world_menu.hidden_menus FOR ALL TO world_menu_api USING (current_user = 'world_menu_api') WITH CHECK (current_user = 'world_menu_api');

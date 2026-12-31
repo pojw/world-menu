@@ -47,11 +47,25 @@ CREATE TABLE IF NOT EXISTS menus (
   CHECK ((share_token IS NULL) = (visibility='private'))
 );
 CREATE INDEX IF NOT EXISTS menus_owner ON menus(owner);
+CREATE INDEX IF NOT EXISTS menus_public ON menus(updated_at DESC, id DESC) WHERE visibility='public';
 CREATE TABLE IF NOT EXISTS menu_items (
   menu_id uuid REFERENCES menus ON DELETE CASCADE,
   dish_id text REFERENCES dishes,
   quantity int NOT NULL CHECK (quantity BETWEEN 1 AND 99),
   PRIMARY KEY(menu_id, dish_id)
+);
+CREATE TABLE IF NOT EXISTS reports (
+  menu_id uuid REFERENCES menus ON DELETE CASCADE,
+  reporter uuid REFERENCES profiles ON DELETE CASCADE,
+  reason text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(menu_id, reporter)
+);
+CREATE INDEX IF NOT EXISTS reports_reporter ON reports(reporter);
+-- Only the owner writes this table. The API role can read it but not hide or restore menus.
+CREATE TABLE IF NOT EXISTS hidden_menus (
+  menu_id uuid PRIMARY KEY REFERENCES menus ON DELETE CASCADE,
+  hidden_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS rates (
   singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),

@@ -1,7 +1,9 @@
+import base64
+from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -63,6 +65,10 @@ class Menu(Cart):
     description: Description = ""
     visibility: Visibility = "private"
     is_anonymous: bool = False
+
+
+class Report(Model):
+    reason: Annotated[str, Field(min_length=1, max_length=500)]
 
 
 class PatchMenu(Model):
@@ -188,16 +194,23 @@ def merge(data: Merge, db: DB, user: User):
     return {"items": result}
 
 
+# Moderators hide menus with moderate.py. Every public read must apply VISIBLE.
+VISIBLE = "NOT EXISTS (SELECT 1 FROM hidden_menus h WHERE h.menu_id=m.id)"
+SHARED = "m.visibility!='private' AND " + VISIBLE
+PUBLIC = "m.visibility='public' AND " + VISIBLE
+
+
 def fetch_menus(db, condition, params=()):
     # Conditions are static owner or visibility checks supplied by the route.
     return db.execute(
         """SELECT m.id,m.name,m.description,m.visibility,m.is_anonymous,
        CASE WHEN m.is_anonymous THEN NULL ELSE p.username END creator,m.share_token,
+       EXISTS (SELECT 1 FROM hidden_menus h WHERE h.menu_id=m.id) hidden,
        jsonb_agg(jsonb_build_object('dish_id',i.dish_id,'quantity',i.quantity) ORDER BY i.dish_id) items
        FROM menus m JOIN menu_items i ON i.menu_id=m.id JOIN profiles p ON p.id=m.owner
        WHERE """
         + condition
-        + " GROUP BY m.id,p.username ORDER BY m.updated_at DESC",
+        + " GROUP BY m.id,p.username ORDER BY m.updated_at DESC,m.id DESC",
         params,
     ).fetchall()
 
@@ -219,16 +232,52 @@ def put_items(db, mid, items):
     )
 
 
+def encode_cursor(row):
+    raw = f"{row['updated_at'].isoformat()}|{row['id']}"
+    return base64.urlsafe_b64encode(raw.encode()).decode()
+
+
+def decode_cursor(cursor):
+    try:
+        raw = base64.b64decode(cursor, altchars=b"-_", validate=True).decode()
+        edited, mid = raw.split("|")
+        edited = datetime.fromisoformat(edited)
+        if edited.tzinfo is None:
+            raise ValueError("Missing timezone")
+        return edited, UUID(mid)
+    except ValueError:
+        raise HTTPException(422, "Invalid cursor")
+
+
 @app.get("/api/explore")
-def explore(db: DB):
-    return fetch_menus(db, "m.visibility='public'")
+def explore(
+    db: DB,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: Annotated[str | None, Query(max_length=200)] = None,
+):
+    # Resume after the last menu seen, so new menus do not shift later pages.
+    condition, params = PUBLIC, ()
+    if cursor is not None:
+        condition += " AND (m.updated_at,m.id)<(%s,%s)"
+        params = decode_cursor(cursor)
+    # One extra row shows whether another page exists.
+    page = db.execute(
+        f"""SELECT m.id,m.updated_at FROM menus m WHERE {condition}
+        ORDER BY m.updated_at DESC,m.id DESC LIMIT %s""",
+        (*params, limit + 1),
+    ).fetchall()
+    more, page = len(page) > limit, page[:limit]
+    # Check visibility again in case a menu was withdrawn between the two reads.
+    ids = [row["id"] for row in page]
+    return {
+        "menus": fetch_menus(db, f"m.id=ANY(%s) AND {PUBLIC}", (ids,)),
+        "next_cursor": encode_cursor(page[-1]) if more else None,
+    }
 
 
 @app.get("/api/shared/{token}")
 def shared(token: UUID, db: DB):
-    return require(
-        fetch_menus(db, "m.share_token=%s AND m.visibility!='private'", (token,))
-    )[0]
+    return require(fetch_menus(db, "m.share_token=%s AND " + SHARED, (token,)))[0]
 
 
 @app.get("/api/menus")
@@ -275,6 +324,23 @@ def remove(mid: UUID, db: DB, user: User):
         db.execute(
             "DELETE FROM menus WHERE owner=%s AND id=%s RETURNING id", (user, mid)
         ).fetchone()
+    )
+
+
+@app.post("/api/menus/{mid}/report", status_code=204)
+def report(mid: UUID, data: Report, db: DB, user: User):
+    # Hold the row so the menu cannot be deleted before its report is stored.
+    row = require(
+        db.execute(
+            f"SELECT m.owner FROM menus m WHERE m.id=%s AND {SHARED} FOR KEY SHARE",
+            (mid,),
+        ).fetchone()
+    )
+    if row["owner"] == user:
+        raise HTTPException(422, "You can't report your own menu")
+    db.execute(
+        "INSERT INTO reports(menu_id,reporter,reason) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
+        (mid, user, data.reason),
     )
 
 

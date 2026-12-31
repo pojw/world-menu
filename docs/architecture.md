@@ -21,6 +21,8 @@ flowchart LR
 - Supabase supplies identity for hosted accounts. FastAPI verifies the session and scopes writes to its owner. Keep the world_menu schema outside directly exposed schemas. Demo mode uses a separate loopback-only instance. Never deploy it. Shared links are bearer capabilities. Anonymous publication hides attribution, but a title or description can still identify its author.
 - Guest selections use browser storage. On sign-in the client combines them with the saved account items to form a draft. Signed-in edits live in React state across routes. Save cart sends the full selection to the API. A failed request leaves the draft available to retry. Earlier clients may have left pending guest merges. The server records merge IDs so replaying an outstanding request cannot increment quantities twice. Whole-cart replacements from multiple devices have last-writer-wins semantics. Revisit version checks if concurrent editing becomes a requirement.
 - [Bill](../frontend/src/features/cart/Bill.tsx) renders estimates in the cart, community menus, shared links and the editor. The editor owns a separate draft and requests quotes as quantities change. Only Save menu submits the draft. Cancelling unmounts it without writing to the cart or saved menu.
+- Explore pages by edit time and menu ID instead of by offset, so newly published menus do not shift later pages. The client appends pages on request and drops repeated IDs.
+- Public menus appear at once. Signed-in readers can report a menu, and reports alone never remove it. The project owner reviews reports and hides or restores menus with [moderate.py](../backend/moderate.py), which needs the database owner login. Hiding applies to the menu ID, so edits and visibility changes do not undo it, but an author can still publish the same content as a new menu. The API login can record reports but cannot hide or restore. A client can show a hidden menu from its cache until it next refreshes.
 - Explore treats public menus as fresh for five minutes in the client query cache. Returning to Explore or to its browser tab revalidates stale results in the background while the cached list stays visible. Refresh fetches on demand, and local menu edits invalidate the list immediately.
 
 ## Estimate a meal
@@ -31,7 +33,7 @@ The first quote after Monday 00:00 UTC refreshes the shared rates row. A Postgre
 
 ## Operational boundaries
 
-Local development runs Vite and Uvicorn. A future host must route /api to FastAPI, serve SPA deep links, support outbound HTTPS and connect to PostgreSQL within its connection limits. Keep database credentials and service role server-side. Before hosting, verify real Auth and deletion, public-content moderation, link handling, database backups and restore, and refresh failure monitoring. Preserve a database backup before schema changes. The bootstrap script does not perform destructive migrations.
+Local development runs Vite and Uvicorn. A future host must route /api to FastAPI, serve SPA deep links, support outbound HTTPS and connect to PostgreSQL within its connection limits. Keep database credentials and service role server-side. Before hosting, verify real Auth and deletion, reporting and hiding against the hosted database, link handling, database backups and restore, and refresh failure monitoring. Preserve a database backup before schema changes. The bootstrap script does not perform destructive migrations.
 
 ## Hosted development
 

@@ -84,15 +84,18 @@ test("Explore reuses fresh menus and revalidates stale menus on return", async (
     const request = ++requests;
     if (request === 3) await allowRefresh;
     await route.fulfill({
-      json: [
-        {
-          id: "test-menu",
-          name: "Community menu " + request,
-          visibility: "public",
-          creator: null,
-          items: [{ dish_id: "gyoza", quantity: 1 }],
-        },
-      ],
+      json: {
+        menus: [
+          {
+            id: "test-menu",
+            name: "Community menu " + request,
+            visibility: "public",
+            creator: null,
+            items: [{ dish_id: "gyoza", quantity: 1 }],
+          },
+        ],
+        next_cursor: null,
+      },
     });
   });
   await page.goto(origin + "/explore");
@@ -127,4 +130,96 @@ test("Explore reuses fresh menus and revalidates stale menus on return", async (
     finishRefresh();
   }
   await menu(3).waitFor();
+});
+
+test("Explore loads more menus and keeps the list when a page fails", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  const entry = (id) => ({
+    id,
+    name: "Menu " + id,
+    visibility: "public",
+    creator: null,
+    items: [{ dish_id: "gyoza", quantity: 1 }],
+  });
+  let attempts = 0;
+  await page.route("**/api/explore*", async (route) => {
+    const cursor = new URL(route.request().url()).searchParams.get("cursor");
+    if (!cursor)
+      return route.fulfill({
+        json: { menus: [entry("a"), entry("b")], next_cursor: "n+x=" },
+      });
+    assert.equal(cursor, "n+x=");
+    // The client retries by itself, so fail until the test allows the page.
+    if (!attempts) return route.fulfill({ status: 503, json: {} });
+    await route.fulfill({
+      json: { menus: [entry("b"), entry("c")], next_cursor: null },
+    });
+  });
+  await page.goto(origin + "/explore");
+  const headings = page.locator(".collection h2");
+  await headings.nth(1).waitFor();
+  const more = page.getByRole("button", { name: "Show more menus" });
+  await more.click();
+  await page.getByText("Couldn’t load more menus").waitFor();
+  assert.equal(await headings.count(), 2);
+  attempts = 1;
+  await more.click();
+  await page.getByRole("heading", { name: "Menu c" }).waitFor();
+  assert.deepEqual(await headings.allInnerTexts(), [
+    "Menu a",
+    "Menu b",
+    "Menu c",
+  ]);
+  assert.equal(await more.count(), 0);
+});
+
+test("a signed-in reader can report a menu from Explore", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  const login = async () => {
+    const response = await page.request.post(origin + "/api/dev/login", {
+      data: { username: "demo-" + randomUUID().slice(0, 8) },
+    });
+    const { access_token } = await response.json();
+    return { Authorization: "Bearer " + access_token };
+  };
+  const author = await login();
+  let reader;
+  try {
+    const name = "Reported " + randomUUID().slice(0, 8);
+    await page.request.post(origin + "/api/menus", {
+      headers: author,
+      data: {
+        name,
+        visibility: "public",
+        items: [{ dish_id: "gyoza", quantity: 1 }],
+      },
+    });
+    await page.goto(origin + "/login");
+    await page.getByLabel("Username").fill("demo-" + randomUUID().slice(0, 8));
+    const signedIn = page.waitForResponse((r) =>
+      r.url().endsWith("/dev/login"),
+    );
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    reader = {
+      Authorization: "Bearer " + (await (await signedIn).json()).access_token,
+    };
+    await page.getByRole("link", { name: "Explore" }).click();
+    const entry = page.locator(".collection").filter({ hasText: name });
+    await entry.getByRole("button", { name: "Report", exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: "Report menu" });
+    const reason = dialog.getByLabel("What is wrong with this menu?");
+    assert(await reason.evaluate((el) => el === document.activeElement));
+    await reason.fill("Rude title");
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+    const sent = page.waitForResponse((r) => r.url().endsWith("/report"));
+    await dialog.getByRole("button", { name: "Send report" }).click();
+    assert.equal((await sent).status(), 204);
+    await page.getByText("Report sent").waitFor();
+    assert.equal(await dialog.count(), 0);
+  } finally {
+    for (const headers of [author, reader])
+      if (headers) await page.request.delete(origin + "/api/me", { headers });
+  }
 });

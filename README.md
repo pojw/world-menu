@@ -60,6 +60,20 @@ backend/.venv/bin/python backend/hosted.py serve
 
 Use [the hosted-data client](http://127.0.0.1:5174). In Supabase Authentication → URL Configuration set the development Site URL and allow redirects to `http://127.0.0.1:5174/`. Confirm a test email account and verify a saved menu across sessions. Account deletion requires a server-only `SUPABASE_SECRET_KEY` in the ignored backend/.env.hosted.json file. Restart the backend after adding it. The helper refuses to run with an owner login in that file. Rerun `init` only to apply schema, catalogue or permission changes. It prompts for the owner password.
 
+## Moderate public menus
+
+Readers report menus from Explore or a shared link. Review reports from the project root. Commands use the hosted database and prompt for its owner password, which is not saved. Add `--local` before the command for the demo database.
+
+```sh
+backend/.venv/bin/python backend/moderate.py list
+backend/.venv/bin/python backend/moderate.py hide MENU_ID
+backend/.venv/bin/python backend/moderate.py restore MENU_ID
+```
+
+`hide` removes the menu from Explore and stops its share link. `restore` shows it again and dismisses its reports. Use `restore` on a visible menu to dismiss reports without hiding it. Nothing sends a notification, so run `list` regularly.
+
+An existing hosted database needs the new tables. Back it up and run `hosted.py init` before starting or deploying this version of the API.
+
 ## Deploy on Vercel
 
 Use two projects from the same repository. Set the FastAPI root to `backend` and the Vite root to `frontend`. Keep Ruff settings in `ruff.toml`. A lint-only `pyproject.toml` can cause Vercel to skip `requirements.txt`.

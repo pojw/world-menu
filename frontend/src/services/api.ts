@@ -23,7 +23,9 @@ export type Menu = {
   creator: string | null;
   items: Item[];
   share_token: string | null;
+  hidden: boolean;
 };
+export type MenuPage = { menus: Menu[]; next_cursor: string | null };
 export type Profile = {
   mergeWarning?: string;
   username: string;

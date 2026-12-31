@@ -114,7 +114,7 @@ def test_menu():
         path, headers=headers, json={"visibility": "public", "is_anonymous": True}
     ).json()
     assert public["creator"] is None and "owner" not in public
-    assert public in client.get("/api/explore").json()
+    assert public in client.get("/api/explore").json()["menus"]
     shared = "/api/shared/" + public["share_token"]
     assert client.get(shared).json() == public
     assert client.patch(
@@ -124,7 +124,7 @@ def test_menu():
     unlisted = client.patch(
         path, headers=headers, json={"visibility": "unlisted"}
     ).json()
-    assert client.get("/api/explore").json() == []
+    assert client.get("/api/explore").json()["menus"] == []
     assert unlisted["share_token"] != public["share_token"]
     assert client.delete("/api/me", headers=headers).is_success
     assert client.get("/api/shared/" + unlisted["share_token"]).status_code == 404

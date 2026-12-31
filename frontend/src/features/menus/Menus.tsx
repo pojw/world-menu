@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import {
   ChevronDown,
   Copy,
+  Flag,
   Globe2,
   Link2,
   LockKeyhole,
@@ -11,11 +12,12 @@ import {
   Plus,
   RefreshCw,
 } from "lucide-react";
-import { api, addItems, type Menu } from "../../services/api";
+import { api, addItems, type Menu, type MenuPage } from "../../services/api";
 import { useStore } from "../../services/store";
 import { Bill } from "../cart/Bill";
 import { Currency } from "../cart/Cart";
 import { Editor } from "./Editor";
+import { Report } from "./Report";
 import { Failure } from "../../components/Failure";
 
 const exploreFreshFor = 5 * 60 * 1000;
@@ -32,6 +34,7 @@ function Collection({
   const { token, editCart, items, busy, notify } = useStore();
   const queries = useQueryClient();
   const [editing, set] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [expanded, open] = useState(shared);
   const [deleting, setDeleting] = useState(false);
   const Visibility = { private: LockKeyhole, unlisted: Link2, public: Globe2 }[
@@ -68,6 +71,11 @@ function Collection({
           </p>
           <h2 id={"menu-" + menu.id}>{menu.name}</h2>
           {menu.description && <p>{menu.description}</p>}
+          {mine && menu.hidden && (
+            <p className="estimate-status">
+              Hidden by a moderator. Only you can see this menu.
+            </p>
+          )}
         </div>
         {!expanded && (
           <div className="plates">
@@ -116,6 +124,18 @@ function Collection({
         >
           <Plus size={18} aria-hidden="true" /> Add to cart
         </button>
+        {!mine && (
+          <button
+            className="textlink"
+            onClick={() =>
+              token
+                ? setReporting(true)
+                : notify("Sign in to report this menu.")
+            }
+          >
+            <Flag size={17} aria-hidden="true" /> Report
+          </button>
+        )}
         {mine && (
           <>
             <button
@@ -125,7 +145,7 @@ function Collection({
             >
               <Pencil size={17} aria-hidden="true" /> Edit
             </button>
-            {menu.visibility !== "private" && menu.share_token && (
+            {menu.share_token && !menu.hidden && (
               <button
                 className="textlink"
                 onClick={async () => {
@@ -153,6 +173,7 @@ function Collection({
       <div id={"details-" + menu.id} hidden={!expanded}>
         {expanded && <Bill items={menu.items} />}
       </div>
+      {reporting && <Report menu={menu} close={() => setReporting(false)} />}
       {editing && <Editor menu={menu} close={() => set(false)} />}
     </article>
   );
@@ -163,22 +184,32 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
   const mine = mode === "mine",
     shared = mode === "shared";
   const explore = mode === "public";
-  const menus = useQuery({
+  const menus = useInfiniteQuery({
     queryKey: ["menus", mode, share, mine ? profile?.username : null],
     staleTime: explore ? exploreFreshFor : 0,
     gcTime: explore ? 3 * exploreFreshFor : 0,
     refetchOnWindowFocus: explore,
     enabled: !mine || !!token,
-    queryFn: async () =>
-      shared
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }): Promise<MenuPage> => {
+      if (explore)
+        return api<MenuPage>(
+          "/explore" +
+            (pageParam ? "?cursor=" + encodeURIComponent(pageParam) : ""),
+        );
+      const owned = shared
         ? [await api<Menu>("/shared/" + share)]
-        : api<Menu[]>(
-            mine ? "/menus" : "/explore",
-            "GET",
-            undefined,
-            mine ? token : undefined,
-          ),
+        : await api<Menu[]>("/menus", "GET", undefined, token);
+      return { menus: owned, next_cursor: null };
+    },
+    getNextPageParam: (page) => page.next_cursor,
   });
+  // A menu edited while someone is paging can appear on two pages.
+  const list = menus.data && [
+    ...new Map(
+      menus.data.pages.flatMap((p) => p.menus).map((m) => [m.id, m]),
+    ).values(),
+  ];
   return (
     <div className="sheet">
       <div className="record-title">
@@ -235,11 +266,11 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
         </section>
       ) : menus.error && (!explore || menus.data === undefined) ? (
         <Failure error={menus.error} retry={menus.refetch} />
-      ) : menus.data === undefined ? (
+      ) : list === undefined ? (
         <p className="estimate-status" role="status">
           Opening menus…
         </p>
-      ) : !menus.data.length ? (
+      ) : !list.length ? (
         <section className="empty-page">
           <img
             src={
@@ -263,9 +294,26 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
           </Link>
         </section>
       ) : (
-        menus.data.map((menu) => (
+        list.map((menu) => (
           <Collection menu={menu} key={menu.id} mine={mine} shared={shared} />
         ))
+      )}
+      {menus.hasNextPage && (
+        <div className="explore-more">
+          {menus.isFetchNextPageError && (
+            <p className="estimate-status" role="status">
+              Couldn’t load more menus. Try again.
+            </p>
+          )}
+          <button
+            type="button"
+            className="record-button"
+            disabled={menus.isFetching}
+            onClick={() => void menus.fetchNextPage()}
+          >
+            {menus.isFetchingNextPage ? "Loading…" : "Show more menus"}
+          </button>
+        </div>
       )}
     </div>
   );

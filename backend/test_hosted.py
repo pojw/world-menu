@@ -110,6 +110,9 @@ def test_api_runs_with_restricted_login(hosted_database, monkeypatch):
         "UPDATE world_menu.dishes SET position=0",
         "DELETE FROM world_menu.countries",
         "DELETE FROM world_menu.deleted_users",
+        "INSERT INTO world_menu.hidden_menus SELECT id FROM world_menu.menus",
+        "DELETE FROM world_menu.hidden_menus",
+        "DELETE FROM world_menu.reports",
         "DROP TABLE world_menu.cart",
         "ALTER TABLE world_menu.menus DISABLE ROW LEVEL SECURITY",
     ):
@@ -148,10 +151,14 @@ def test_api_runs_with_restricted_login(hosted_database, monkeypatch):
     path = "/menus/" + menu["id"]
     call("PATCH", path, {"name": "Dinner", "items": items})
     assert call("GET", "/menus")[0]["name"] == "Dinner"
-    assert call("GET", "/explore")[0]["id"] == menu["id"]
+    assert call("GET", "/explore")["menus"][0]["id"] == menu["id"]
     assert call("GET", "/shared/" + menu["share_token"])["id"] == menu["id"]
+    reader = {"sub": str(uuid4()), "role": "authenticated"}
+    monkeypatch.setattr(auth.jwt, "decode", Mock(return_value=reader))
+    call("POST", path + "/report", {"reason": "Rude title"})
+    monkeypatch.setattr(auth.jwt, "decode", Mock(return_value=claims))
     call("DELETE", path)
     call("POST", "/menus", draft)
     call("DELETE", "/me")
-    assert client.get("/api/explore").json() == []
+    assert client.get("/api/explore").json()["menus"] == []
     assert client.get("/api/me", headers=headers).status_code == 401

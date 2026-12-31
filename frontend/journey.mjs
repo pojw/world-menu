@@ -104,6 +104,8 @@ try {
   const entry = guest.locator(".collection").filter({ hasText: name });
   await entry.getByText("Anonymous").waitFor();
   assert(!(await entry.innerText()).includes("Edit"));
+  await button(entry, "Report").click();
+  await guest.getByText("Sign in to report this menu.").waitFor();
   await guest.goto(origin + "/shared/" + menu.share_token);
   await guest.locator(".total").waitFor();
   await button(guest, "Add to cart").click();

@@ -56,11 +56,13 @@ def test_anonymise_edit_unlist_and_revoke():
     assert updated["creator"] is None
     assert updated["name"] == "Dinner"
     assert client.get(link).json() == updated
-    assert updated in client.get("/api/explore").json()
+    assert updated in client.get("/api/explore").json()["menus"]
     assert name not in client.get("/api/explore").text
 
     hidden = client.patch(path, headers=owner, json={"visibility": "unlisted"}).json()
-    assert all(m["id"] != original["id"] for m in client.get("/api/explore").json())
+    assert all(
+        m["id"] != original["id"] for m in client.get("/api/explore").json()["menus"]
+    )
     assert client.get(link).status_code == 404
     new_link = "/api/shared/" + hidden["share_token"]
     assert client.get(new_link).json() == hidden
