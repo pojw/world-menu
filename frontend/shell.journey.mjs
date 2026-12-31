@@ -69,3 +69,62 @@ test("an account rename survives reload and sign out returns home", async (t) =>
     });
   }
 });
+
+test("Explore reuses fresh menus and revalidates stale menus on return", async (t) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  t.after(() => page.close());
+  await page.clock.install();
+
+  let requests = 0;
+  let finishRefresh;
+  const allowRefresh = new Promise((resolve) => {
+    finishRefresh = resolve;
+  });
+  await page.route("**/api/explore", async (route) => {
+    const request = ++requests;
+    if (request === 3) await allowRefresh;
+    await route.fulfill({
+      json: [
+        {
+          id: "test-menu",
+          name: "Community menu " + request,
+          visibility: "public",
+          creator: null,
+          items: [{ dish_id: "gyoza", quantity: 1 }],
+        },
+      ],
+    });
+  });
+  await page.goto(origin + "/explore");
+  const menu = (n) =>
+    page.getByRole("heading", { name: "Community menu " + n });
+  await menu(1).waitFor();
+
+  const explore = page.getByRole("link", { name: "Explore" });
+  const home = page.getByRole("link", { name: "Home", exact: true });
+  await home.click();
+  await explore.click();
+  await menu(1).waitFor();
+  assert.equal(requests, 1);
+
+  const refresh = page.getByRole("button", { name: "Refresh", exact: true });
+  assert.equal(await refresh.innerText(), "");
+  const refreshBox = await refresh.boundingBox();
+  const currencyBox = await page.locator(".currency").boundingBox();
+  assert(refreshBox.x + refreshBox.width < currencyBox.x);
+  await refresh.click();
+  await menu(2).waitFor();
+  await page.clock.fastForward(5 * 60 * 1000 + 1000);
+  await menu(2).waitFor();
+  assert.equal(requests, 2);
+
+  await home.click();
+  try {
+    await explore.click();
+    await refresh.and(page.locator("[aria-busy=true]")).waitFor();
+    await menu(2).waitFor();
+  } finally {
+    finishRefresh();
+  }
+  await menu(3).waitFor();
+});

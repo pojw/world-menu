@@ -21,6 +21,7 @@ flowchart LR
 - Supabase supplies identity for hosted accounts. FastAPI verifies the session and scopes writes to its owner. Keep the world_menu schema outside directly exposed schemas. Demo mode uses a separate loopback-only instance. Never deploy it. Shared links are bearer capabilities. Anonymous publication hides attribution, but a title or description can still identify its author.
 - Guest selections use browser storage. On sign-in the client combines them with the saved account items to form a draft. Signed-in edits live in React state across routes. Save cart sends the full selection to the API. A failed request leaves the draft available to retry. Earlier clients may have left pending guest merges. The server records merge IDs so replaying an outstanding request cannot increment quantities twice. Whole-cart replacements from multiple devices have last-writer-wins semantics. Revisit version checks if concurrent editing becomes a requirement.
 - [Bill](../frontend/src/features/cart/Bill.tsx) renders estimates in the cart, community menus, shared links and the editor. The editor owns a separate draft and requests quotes as quantities change. Only Save menu submits the draft. Cancelling unmounts it without writing to the cart or saved menu.
+- Explore treats public menus as fresh for five minutes in the client query cache. Returning to Explore or to its browser tab revalidates stale results in the background while the cached list stays visible. Refresh fetches on demand, and local menu edits invalidate the list immediately.
 
 ## Estimate a meal
 

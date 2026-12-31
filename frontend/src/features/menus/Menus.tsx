@@ -9,6 +9,7 @@ import {
   LockKeyhole,
   Pencil,
   Plus,
+  RefreshCw,
 } from "lucide-react";
 import { api, addItems, type Menu } from "../../services/api";
 import { useStore } from "../../services/store";
@@ -16,6 +17,9 @@ import { Bill } from "../cart/Bill";
 import { Currency } from "../cart/Cart";
 import { Editor } from "./Editor";
 import { Failure } from "../../components/Failure";
+
+const exploreFreshFor = 5 * 60 * 1000;
+
 function Collection({
   menu,
   mine,
@@ -158,10 +162,12 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
   const share = useParams().token;
   const mine = mode === "mine",
     shared = mode === "shared";
+  const explore = mode === "public";
   const menus = useQuery({
     queryKey: ["menus", mode, share, mine ? profile?.username : null],
-    staleTime: 0,
-    gcTime: 0,
+    staleTime: explore ? exploreFreshFor : 0,
+    gcTime: explore ? 3 * exploreFreshFor : 0,
+    refetchOnWindowFocus: explore,
     enabled: !mine || !!token,
     queryFn: async () =>
       shared
@@ -179,12 +185,40 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
         <h1>
           {mine ? "My menus" : shared ? "Shared menu" : "Community menus"}
         </h1>
-        <Currency />
+        {explore ? (
+          <div className="explore-controls">
+            <button
+              type="button"
+              className="round"
+              aria-label="Refresh"
+              title="Refresh community menus"
+              aria-busy={menus.isFetching}
+              disabled={menus.isFetching}
+              onClick={() => void menus.refetch()}
+            >
+              <RefreshCw
+                size={18}
+                aria-hidden="true"
+                className={
+                  menus.isFetching ? "motion-safe:animate-spin" : undefined
+                }
+              />
+            </button>
+            <Currency />
+          </div>
+        ) : (
+          <Currency />
+        )}
       </div>
-      {mode === "public" && (
+      {explore && (
         <p className="explore-note">
           Try combinations of dishes from different countries. Add a shared menu
           to your cart and make it your own.
+        </p>
+      )}
+      {explore && menus.isRefetchError && (
+        <p className="estimate-status" role="status">
+          Couldn’t refresh menus. Showing the last loaded results.
         </p>
       )}
       {mine && !token ? (
@@ -199,9 +233,9 @@ export function Menus({ mode }: { mode: "mine" | "public" | "shared" }) {
             Sign in to view your menus
           </Link>
         </section>
-      ) : menus.error ? (
+      ) : menus.error && (!explore || menus.data === undefined) ? (
         <Failure error={menus.error} retry={menus.refetch} />
-      ) : menus.isPending ? (
+      ) : menus.data === undefined ? (
         <p className="estimate-status" role="status">
           Opening menus…
         </p>

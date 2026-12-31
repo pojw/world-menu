@@ -363,6 +363,11 @@
   }
 }
 
+.explore-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
 .explore-note {
   max-width: 62ch;
   text-wrap: pretty;
